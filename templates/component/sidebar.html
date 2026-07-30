@@ -1,0 +1,209 @@
+{%  load static %}
+<section>
+    <!-- Left Sidebar -->
+    <aside id="leftsidebar" class="sidebar">
+        <!-- User Info -->
+        {% if user.is_authenticated %}
+        <div class="user-info">
+            {% if user.profile_pic %}
+            <div class="image">
+                <img src="{{user.profile_pic.url}}" width="48" height="48" alt="User" />
+            </div>
+            {% else %}
+            <div class="image">
+                <img src="{% static 'images/person.png'%}" width="48" height="48" alt="User" />
+            </div>
+            {% endif %}
+            <div class="info-container">
+                <div class="name" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{ user.first_name }}</div>
+                <div class="email">{{ user.email }}</div>
+                <div class="btn-group user-helper-dropdown">
+                    <i class="material-icons" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">keyboard_arrow_down</i>
+                    <ul class="dropdown-menu pull-right">
+                        <li><a href="{% url 'authentications:profile' %}"><i class="material-icons">person</i>Profile</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="{% url 'authentications:edit-profile' %}"><i class="material-icons">group</i>Edit Profile</a></li>
+                        {% if user.is_superuser %}
+                        <li><a href="{% url 'fiiniixadmin:index' %}"><i class="material-icons">settings</i>Admin Area</a></li>
+                        {% endif %}
+                        <!--<li><a href="javascript:void(0);"><i class="material-icons">favorite</i>Likes</a></li>-->
+                        <li role="separator" class="divider"></li>
+                        <li><a href="{% url 'authentications:logout' %}"><i class="material-icons">input</i>Sign Out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+{% else %}
+        <div class="header">
+            Please Login or Register
+        </div>
+        {%endif%}
+        <!-- #User Info -->
+        <!-- Menu -->
+        <div class="menu">
+            <ul class="list">
+                <!--<li class="header">MAIN NAVIGATION</li> -->
+                {% if user.is_authenticated %}
+                <li>
+                    <a href="{% url 'relaysystem:home'%}">
+                        <i class="material-icons">home</i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'relaysystem:feeder-hourly-readings' %}">
+                        <i class="material-icons">table_chart</i>
+                        <span>Hourly Feeder Readings</span>
+                    </a>
+                </li>
+                {% if user.is_superuser or user.is_fiiniix_employee or user.company_profile.is_admin %}
+                <li>
+                    <a href="javascript:void(0);" class="menu-toggle">
+                        <i class="material-icons">text_fields</i>
+                        <span>Register Substation</span>
+                    </a>
+                    <ul class="ml-menu">
+                        <li>
+                            <a href="{% url 'relaysystem:relay_register' %}">Single Relay</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'relaysystem:relay_register_two' %}">Multi Relay Collector</a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% if user.is_superuser or user.is_fiiniix_employee %}
+                <li>
+                    <a href="javascript:void(0);" class="menu-toggle">
+                        <i class="material-icons">business</i>
+                        <span>Fiiniix</span>
+                    </a>
+                    <ul class="ml-menu">
+                        <li>
+                            <a href="{% url 'authentications:fiiniix-register-staff' %}">Register Staff</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:fiiniix-register-company' %}">Register Company</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:fiiniix-manage-companies' %}">Manage Companies</a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% if user.company_profile and user.company_profile.is_admin %}
+                <li>
+                    <a href="javascript:void(0);" class="menu-toggle">
+                        <i class="material-icons">manage_accounts</i>
+                        <span>Company Admin</span>
+                    </a>
+                    <ul class="ml-menu">
+                        <li>
+                            <a href="{% url 'authentications:company-admin-dashboard' %}">Dashboard</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:manage-company-staff' %}">Manage Staff</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:create-company-staff' %}">Create Staff</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'regions' %}">Regions</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'area-offices' %}">Area Offices</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'service-centres' %}">Service Centres</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' '33kv-feeders' %}">33kV Feeders</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'states' %}">States</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'lgas' %}">LGAs</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'staff-levels' %}">Staff Levels</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'authentications:company-setup-list' 'staff-positions' %}">Staff Positions</a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}                {%else%}
+                <li>
+                    <a href="{% url 'authentications:register' %}">
+                        <i class="material-icons">layers</i>
+                        <span>Register</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'authentications:userlogin' %}">
+                        <i class="material-icons">layers</i>
+                        <span>Login</span>
+                    </a>
+                </li>
+                {%endif%}
+                <li>
+                    <a href="javascript:void(0);" class="menu-toggle">
+                        <i class="material-icons">map</i>
+                        <span>Navigate Product and Services</span>
+                    </a>
+                    <ul class="ml-menu">
+                        <li>
+                            <a href="http://www.fiiniix.com/">Fiiniix Group</a>
+                        </li>
+                        <li>
+                            <a href="https://ats.fiiniix.com/">Smart ATS</a>
+                        </li>
+                        <li>
+                            <a href="http://www.fiiniix.com/shop/all-category/product/">Products</a>
+                        </li>
+                    </ul>
+                </li>
+                
+            </ul>
+        </div>
+        <!-- #Menu -->
+        <!-- Footer -->
+        <div class="legal">
+            <div class="copyright">
+                &copy; 2026 <a href="http://www.fiiniix.com/">fiiniix Limited</a>.
+            </div>
+        </div>
+        <!-- #Footer -->
+    </aside>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var helper = document.querySelector('.user-helper-dropdown');
+    if (!helper) return;
+
+    var toggles = helper.querySelectorAll('[data-toggle="dropdown"]');
+    toggles.forEach(function (toggle) {
+      toggle.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        helper.classList.toggle('open');
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!helper.contains(event.target)) {
+        helper.classList.remove('open');
+      }
+    });
+  });
+</script>
+
+</section>
+
+
+
+
+
+
+

@@ -1,0 +1,104 @@
+{% extends "../base_power_system.html" %}
+{%  load static %}
+{% block title %}SPS(mini SCADA){% endblock %}  <!-- Smart Power System -->
+{% block content %}
+<style>
+    body{background:#0b1220;}
+    .relay-home-shell { background: linear-gradient(180deg, #07111f 0%, #0b1220 55%, #07111f 100%); color:#e5eef8; }
+    .relay-home-hero { background: linear-gradient(135deg, #0f172a 0%, #111827 45%, #0b5b6e 100%); border:1px solid rgba(148,163,184,.14); border-radius:18px; padding:22px 22px 18px; box-shadow:0 26px 60px rgba(2,6,23,.30); }
+    .relay-home-kicker { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.18); color:#cbd5e1; font-size:12px; letter-spacing:.04em; }
+    .relay-home-title { margin:10px 0 4px; color:#f8fafc; font-size:30px; font-weight:700; letter-spacing:-0.01em; }
+    .relay-home-sub { margin:0; color:#94a3b8; font-size:13px; }
+    .relay-home-toolbar { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .relay-home-search { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .relay-home-search input[type="text"] { min-width:240px; padding:0.65rem 0.9rem; color:#e2e8f0; background:#0b1220; border:1px solid rgba(148,163,184,.22); border-radius:10px; box-shadow:0 6px 18px rgba(2,6,23,.18) inset; }
+    .relay-home-search input[type="submit"] { padding:0.65rem 1rem; border:1px solid rgba(96,165,250,.35); border-radius:10px; background:#1d4ed8; color:#fff; font-weight:600; }
+    .relay-home-panel { background:#0b1220; border:1px solid rgba(148,163,184,.12); border-radius:18px; padding:16px; box-shadow:0 18px 40px rgba(2,6,23,.18); }
+    .cardmy { padding: 0; margin: 0; }
+    .relay-card { height:100%; background:linear-gradient(180deg, rgba(15,23,42,.96), rgba(15,23,42,.86)); border:1px solid rgba(148,163,184,.12); border-radius:16px; box-shadow:0 16px 36px rgba(2,6,23,.22); overflow:hidden; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .relay-card .content { padding:14px; }
+    .relay-card .text { color:#dbeafe; margin-bottom:8px; }
+    .relay-code { display:inline-flex; padding:5px 10px; border-radius:999px; background:rgba(14,165,233,.12); border:1px solid rgba(14,165,233,.22); color:#7dd3fc !important; font-weight:700; font-size:12px; }
+    .relay-card a { color:#f8fafc; text-decoration:none; }
+    .relay-card a:hover { color:#67e8f9; }
+    .relay-card:hover { transform:translateY(-2px); box-shadow:0 22px 46px rgba(2,6,23,.28); border-color:rgba(103,232,249,.18); }
+    .relay-empty { color:#cbd5e1; padding:18px; }
+    .relay-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .relay-summary .item { background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.14); border-radius:14px; padding:12px 14px; }
+    .relay-summary .label { color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+    .relay-summary .value { color:#f8fafc; font-size:20px; font-weight:700; margin-top:2px; }
+    @media (max-width:412px) {
+        .relay-home-search input[type="text"]{ min-width:100%; }
+    }
+</style>
+
+<!-- Page Loader -->
+{% include 'partials/_messages.html' %}
+{% include '../component/loader.html' %}
+<!-- #END# Page Loader -->
+ <!-- Top Bar -->
+{% include '../component/nav.html' %}
+ <!-- End Top Bar -->
+ <!-- Sidebar -->
+ {% include '../component/sidebar.html' %}
+ <!-- End Sidebar -->
+ <!-- pagecontent -->
+ 
+<section class="content relay-home-shell">
+    <div class="container-fluid">
+        <div class="relay-home-hero">
+            <div class="relay-home-toolbar">
+                <div>
+                    <span class="relay-home-kicker">Live network overview</span>
+                    <h1 class="relay-home-title">Relay List</h1>
+                    <p class="relay-home-sub">Stations you can see right now, with quick access to detail, map, and live data.</p>
+                </div>
+                <form class="relay-home-search" action="{% url 'relaysystem:relay-search' %}" method="get">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search relay, code, region...">
+                    <input type="submit" value="Search">
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="relay-summary">
+        <div class="item"><div class="label">Visible relays</div><div class="value">{{ relays|length }}</div></div>
+        <div class="item"><div class="label">Live access</div><div class="value">Network</div></div>
+        <div class="item"><div class="label">Quick actions</div><div class="value">Detail / Map / Data</div></div>
+    </div>
+    <div class="container-fluid" style="margin-top:16px;">
+        <div class="relay-home-panel">
+            <div class="row" style="margin-bottom:6px;">
+                <div class="col-xs-12" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div style="color:#94a3b8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;">Current relay inventory</div>
+                    <a href="{% url 'relaysystem:relay_register' %}" style="color:#7dd3fc;text-decoration:none;font-size:12px;font-weight:600;">Register relay</a>
+                </div>
+            </div>
+            <div class="row">
+                {% if relays and relays|length %}
+                {% for s in relays %}
+                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 cardmy">
+                    <div class="relay-card">
+                        <!--<div class="icon">
+                            <div class="chart chart-bar" data-chartcolor="yellow">6,8,6,8,10</div>
+                        </div>-->
+                        <div class="content">
+                            <div class="relay-code">{{s.code}}</div>
+                            <div class="text" style="margin-top:10px;"><a class="text" href='{% url "relaysystem:sps_page" s.code %}'>{{s.relay_name}}</a></div>
+                            <div class="text"><a class="text" href="{{ s.get_absolute_url }}">Relay Detail</a></div>
+                            {% if s.device_id %}<div class="text"><a class="text" href='{% url 'relaysystem:collector-edit' s.device_id %}'>Edit Gateway</a></div><div class="text"><a class="text" href='{% url 'relaysystem:multi-collector-add-relay' s.device_id %}'>Add Relay</a></div>{% endif %}
+                            <div class="text"><a class="text" href='{% url 'relaysystem:relay-location' s.code %}'>Relay Map</a></div>
+                            <div class="text" style="color:#94a3b8;">{{s.area_office}}</div>
+                        </div>
+                    </div>
+                </div>
+                {%endfor%}
+                {% else %}
+                <div class="col-lg-3 col-md-3 col-sm-12 relay-empty">No stations allocated yet.</div>
+                {%endif%}
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

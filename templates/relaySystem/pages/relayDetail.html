@@ -1,0 +1,184 @@
+{% extends "base_power_system.html" %}
+{% load static %}
+{% block title %}Relay Control | {{ relay.code }}{% endblock %}
+{% block content %}
+<script src="{% static 'js/relaySystem/sps.js' %}" defer></script>
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+<style>
+  .relay-shell { background:linear-gradient(180deg,#07111f 0%,#0b1220 60%,#07111f 100%); color:#e5eef8; min-height:100vh; }
+  .relay-hero { background:linear-gradient(135deg,#0f172a 0%,#111827 45%,#0b5b6e 100%); border:1px solid rgba(148,163,184,.14); border-radius:16px; padding:20px; box-shadow:0 24px 60px rgba(2,6,23,.30); }
+  .relay-title { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .relay-title h2 { margin:0; font-size:24px; color:#f8fafc; letter-spacing:-0.01em; }
+  .relay-sub { color:#94a3b8; font-size:13px; margin-top:4px; }
+  .relay-home-link { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid rgba(96,165,250,.25); background:rgba(15,23,42,.75); color:#dbeafe; text-decoration:none; font-size:12px; font-weight:600; transition:all .2s ease; }
+  .relay-home-link:hover { color:#fff; border-color:rgba(96,165,250,.5); background:rgba(30,41,59,.95); text-decoration:none; }
+  .relay-chip { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; border:1px solid rgba(148,163,184,.18); background:rgba(15,23,42,.72); color:#e2e8f0; font-size:12px; }
+  .relay-chip.ok { border-color:rgba(34,197,94,.35); color:#86efac; }
+  .relay-chip.warn { border-color:rgba(245,158,11,.35); color:#fcd34d; }
+  .relay-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px; }
+  .relay-micro { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .relay-micro .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.14); color:#cbd5e1; font-size:12px; }
+  .relay-metric { background:rgba(15,23,42,.92); border:1px solid rgba(148,163,184,.14); border-radius:12px; padding:16px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .relay-metric .label { color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .relay-metric .value { font-size:18px; font-weight:700; color:#f8fafc; margin-top:4px; }
+  .relay-panel { background:rgba(15,23,42,.92); border:1px solid rgba(148,163,184,.14); border-radius:14px; padding:16px; margin-top:14px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .relay-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .relay-actions .btn-energy { min-width:132px; }
+  .relay-note { color:#94a3b8; font-size:12px; margin-top:10px; }
+  .relay-disabled { color:#fca5a5; }
+  .relay-live-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin-top:14px; }
+  .relay-live-item { background:rgba(2,6,23,.18); border:1px solid rgba(148,163,184,.12); border-radius:10px; padding:12px; }
+  .relay-live-item .k { display:block; color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .relay-live-item .v { display:block; color:#f8fafc; font-weight:700; margin-top:4px; }
+  .relay-live-banner { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; margin-top:14px; padding:10px 12px; border-radius:12px; background:rgba(2,6,23,.18); border:1px solid rgba(148,163,184,.12); }
+  .relay-live-banner .status { color:#86efac; font-weight:700; }
+  .relay-live-banner.is-live { border-color: rgba(34,197,94,.4); }
+  .relay-live-banner.is-fallback { border-color: rgba(245,158,11,.45); }
+  .relay-chart-card { background:rgba(15,23,42,.92); border:1px solid rgba(148,163,184,.14); border-radius:14px; padding:14px; margin-top:14px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .relay-section-title { margin:0 0 10px; color:#f8fafc; font-size:15px; }
+  .relay-detail-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  .relay-detail-list li { display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-radius:10px; background:rgba(2,6,23,.18); border:1px solid rgba(148,163,184,.12); }
+  .relay-detail-list .k { color:#94a3b8; }
+  .relay-detail-list .v { color:#e2e8f0; font-weight:600; text-align:right; }
+  .relay-table { background:#0f172a; border:1px solid rgba(148,163,184,.14); border-radius:12px; overflow:hidden; }
+  .relay-table table { margin:0; }
+  .relay-table th, .relay-table td { color:#dbeafe; border-color:rgba(148,163,184,.10) !important; }
+  .relay-table thead th { background:#111827; color:#93c5fd; text-transform:uppercase; font-size:11px; letter-spacing:.08em; }
+  .page-shell { padding:18px 0 28px; }
+  @media (max-width: 992px) { .relay-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 560px) { .relay-grid { grid-template-columns:1fr; } }
+</style>
+
+<div class="relay-shell">
+<section class="content page-shell">
+  <div class="container-fluid">
+    <div class="relay-hero">
+      <div class="relay-title">
+        <div>
+          <div class="relay-chip ok">Live relay detail</div>
+          <h2>{{ relay.relay_name }} <span style="color:#93c5fd;">{{ relay.code }}</span></h2>
+          <div class="relay-sub">{{ relay.substation_name|default:"Substation" }} | {{ relay.area_office }} | {{ relay.region }}</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;">
+          <a class="relay-home-link" href="{% url 'relaysystem:home' %}">Back to Home</a>
+          <span class="relay-chip">State: {{ relay.state }}</span>
+          <span class="relay-chip">Status: <span id="relay-status-chip">{% if relay.is_active %}Online{% else %}Offline{% endif %}</span></span>
+          <span class="relay-chip">Protocol: {{ relay.relay_model }}</span>
+        </div>
+      </div>
+
+      <div class="relay-micro">
+        <span class="pill">Relay: {{ relay.relay_model }}</span>
+        <span class="pill">Feeder: {{ relay.outgoing_feeder_name|default:relay.relay_name }}</span>
+        <span class="pill">Company: {{ relay.company }}</span>
+      </div>
+
+      <div class="relay-live-banner">
+        <div>
+          <div class="relay-chip ok">Live websocket</div>
+          <div class="relay-note" style="margin-top:6px;">Waiting for telemetry from <strong>{{ relay.code }}</strong></div>
+          <div class="relay-note" id="live-fallback-note" style="margin-top:4px;color:#fcd34d;">Fallback refresh active</div>
+        </div>
+        <div class="status" id="live-connection-state">Connecting...</div>
+      </div>
+
+      <div class="relay-live-grid">
+        <div class="relay-live-item"><span class="k">Voltage AN</span><span class="v" id="live-voltage-an">--</span></div>
+        <div class="relay-live-item"><span class="k">Current A</span><span class="v" id="live-current-a">--</span></div>
+        <div class="relay-live-item"><span class="k">Active Power</span><span class="v" id="live-active-power">--</span></div>
+        <div class="relay-live-item"><span class="k">Frequency</span><span class="v" id="live-frequency">--</span></div>
+        <div class="relay-live-item"><span class="k">Breaker</span><span class="v" id="live-breaker">--</span></div>
+        <div class="relay-live-item"><span class="k">Quality</span><span class="v" id="live-quality">--</span></div>
+      </div>
+
+      <div class="relay-grid">
+        <div class="relay-metric"><div class="label">Region</div><div class="value" id="relay-region">{{ relay.region }}</div></div>
+        <div class="relay-metric"><div class="label">Area Office</div><div class="value" id="relay-area-office">{{ relay.area_office }}</div></div>
+        <div class="relay-metric"><div class="label">33kV Feeder</div><div class="value" id="relay-source-feeder">{{ relay.source_feeder|default:"Not set" }}</div></div>
+        <div class="relay-metric"><div class="label">Location</div><div class="value" id="relay-location">{{ relay.location|default:relay.substation_name|default:"Not set" }}</div></div>
+      </div>
+
+      <div class="relay-panel">
+        <div class="relay-section-title">Station control</div>
+        <div class="relay-actions">
+          <button type="button" class="btn-energy relay-command-btn" data-relay-code="{{ relay.code }}" data-command="close" {% if not can_operate_relay %}disabled{% endif %}>Close Breaker</button>
+          <button type="button" class="btn-energy relay-command-btn" data-relay-code="{{ relay.code }}" data-command="trip" {% if not can_operate_relay %}disabled{% endif %}>Trip Breaker</button>
+          <button type="button" class="btn-energy relay-command-btn" data-relay-code="{{ relay.code }}" data-command="reset" {% if not can_operate_relay %}disabled{% endif %}>Reset</button>
+          {% if can_manage_substations %}
+            {% if relay.device_id %}
+              <a class="btn-energy" href="{% url 'relaysystem:collector-edit' relay.device_id %}">Edit Gateway</a>
+              <a class="btn-energy" href="{% url 'relaysystem:relay-edit' relay.code %}">Edit Relay</a>
+            {% else %}
+              <a class="btn-energy" href="{% url 'relaysystem:relay-edit' relay.code %}">Edit Relay</a>
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="relay-panel" style="margin-top:12px;">
+          <div class="relay-section-title">Multi collector controls</div>
+          <div class="relay-actions">
+            {% if relay.device_id and can_manage_substations %}
+            <a class="btn-energy" href="{% url 'relaysystem:collector-edit' relay.device_id %}">Edit Gateway</a>
+            <a class="btn-energy" href="{% url 'relaysystem:multi-collector-add-relay' relay.device_id %}">Add Relay</a>
+            {% else %}
+            <span class="relay-note">No collector gateway is linked to this relay yet.</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if not can_operate_relay %}<div class="relay-note relay-disabled">You can view this relay, but you do not have command permission.</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="row clearfix" style="margin-top:16px;">
+      <div class="col-md-4">
+        <div class="relay-panel">
+          <div class="relay-section-title">Identity</div>
+          <ul class="relay-detail-list">
+            <li><span class="k">Relay code</span><span class="v">{{ relay.code }}</span></li>
+            <li><span class="k">State</span><span class="v">{{ relay.state }}</span></li>
+            <li><span class="k">Local Gov</span><span class="v">{{ relay.local_gov_area }}</span></li>
+            <li><span class="k">Country</span><span class="v">{{ relay.country }}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="relay-panel">
+          <div class="relay-section-title">Electrical</div>
+          <ul class="relay-detail-list">
+            <li><span class="k">Voltage</span><span class="v">{{ relay.rated_voltage_kv|default:"N/A" }} kV</span></li>
+            <li><span class="k">Current</span><span class="v">{{ relay.rated_current_a|default:"N/A" }} A</span></li>
+            <li><span class="k">Frequency</span><span class="v">{{ relay.rated_frequency_hz|default:"50" }} Hz</span></li>
+            <li><span class="k">Source feeder</span><span class="v">{{ relay.source_feeder|default:"Not set" }}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="relay-panel">
+          <div class="relay-section-title">Coordinates</div>
+          <ul class="relay-detail-list">
+            <li><span class="k">Latitude</span><span class="v">{{ relay.latitude|default:"N/A" }}</span></li>
+            <li><span class="k">Longitude</span><span class="v">{{ relay.longitude|default:"N/A" }}</span></li>
+            <li><span class="k">Bay</span><span class="v">{{ relay.bay_number|default:"N/A" }}</span></li>
+            <li><span class="k">Activated</span><span class="v">{% if relay.is_active %}Yes{% else %}No{% endif %}</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row clearfix" style="margin-top:6px;">
+      <div class="col-md-4">
+        <div class="relay-chart-card"><div class="relay-section-title">Load profile</div><div class="relay-detail-list" style="margin-bottom:10px;"><li><span class="k">Peak load</span><span class="v">{{ relay.peak_load_mw|default:"-" }} MW</span></li><li><span class="k">Average load</span><span class="v">{{ relay.average_load_mw|default:"-" }} MW</span></li></div><div class="sparkline" data-type="line" data-spot-radius="4" data-highlight-spot-color="rgb(56,189,248)" data-highlight-line-color="#fff" data-min-spot-color="rgb(255,255,255)" data-max-spot-color="rgb(255,255,255)" data-spot-color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="92px" data-line-width="2" data-line-color="rgba(56,189,248,.75)" data-fill-color="rgba(14,165,233,0.15)">Waiting for live telemetry</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="relay-chart-card"><div class="relay-section-title">Breaker & alarm state</div><div class="relay-detail-list" style="margin-bottom:10px;"><li><span class="k">Breaker trips</span><span class="v">{{ relay.breaker_trip_count|default:"-" }} event{{ relay.breaker_trip_count|pluralize }}</span></li><li><span class="k">Alarm flags</span><span class="v">{{ relay.active_alarm_count|default:"-" }} active</span></li></div><div class="sparkline" data-type="line" data-spot-radius="4" data-highlight-spot-color="rgb(34,197,94)" data-highlight-line-color="#fff" data-min-spot-color="rgb(255,255,255)" data-max-spot-color="rgb(255,255,255)" data-spot-color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="92px" data-line-width="2" data-line-color="rgba(34,197,94,.75)" data-fill-color="rgba(34,197,94,0.12)">Waiting for live telemetry</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="relay-chart-card"><div class="relay-section-title">Command path</div><div class="relay-detail-list" style="margin-bottom:10px;"><li><span class="k">Last command</span><span class="v">{{ relay.command_state|default:"-" }}</span></li><li><span class="k">Round-trip</span><span class="v">{{ relay.command_latency_state|default:"-" }}</span></li></div><div class="sparkline" data-type="line" data-spot-radius="4" data-highlight-spot-color="rgb(245,158,11)" data-highlight-line-color="#fff" data-min-spot-color="rgb(255,255,255)" data-max-spot-color="rgb(255,255,255)" data-spot-color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="92px" data-line-width="2" data-line-color="rgba(245,158,11,.8)" data-fill-color="rgba(245,158,11,0.12)">Waiting for live telemetry</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,38 @@
+{% extends "base_power_system.html" %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+  <div class="container-fluid">
+    {% include 'partials/_messages.html' %}
+    <div class="block-header">
+      <h2>{{ company.name }} Theme Settings</h2>
+      <small>These colors apply to the full app for this company.</small>
+    </div>
+
+    <div class="card">
+      <div class="header"><h2>Color Palette</h2></div>
+      <div class="body">
+        <form method="post" class="pretty-form">
+          {% csrf_token %}
+          <div class="form-grid">
+            {% for field in form %}
+              <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="form-actions" style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit"><i class="material-icons">save</i>Save Theme</button>
+            <button class="btn btn-warning" type="submit" name="action" value="reset"><i class="material-icons">restart_alt</i>Restore Default</button>
+            <a class="btn btn-default" href="{% url 'authentications:company-admin-dashboard' %}">Back to Dashboard</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

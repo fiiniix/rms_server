@@ -1,0 +1,45 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Delete {{ company.name }}</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-md-8">
+                <div class="card">
+                    <div class="header bg-red">
+                        <h2>Confirm Deletion</h2>
+                    </div>
+                    <div class="body">
+                        <p>This will delete the company and its linked users.</p>
+                        <table class="table table-bordered">
+                            <tr><th>Company</th><td>{{ company.name }}</td></tr>
+                            <tr><th>Main users</th><td>{{ user_count }}</td></tr>
+                            <tr><th>Company users</th><td>{{ company_user_count }}</td></tr>
+                            <tr><th>Total users</th><td>{{ total_users }}</td></tr>
+                        </table>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger waves-effect">
+                                <i class="material-icons">delete_forever</i>
+                                <span>Delete Company</span>
+                            </button>
+                            <a href="{% url 'authentications:fiiniix-company-detail' company.id %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i>
+                                <span>Cancel</span>
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

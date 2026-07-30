@@ -1,0 +1,55 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Clear Station Data - {{ company.name }}</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-md-8">
+                <div class="card">
+                    <div class="header bg-red">
+                        <h2>Confirm Station Data Reset</h2>
+                    </div>
+                    <div class="body">
+                        <p>This will permanently clear monitoring records for this company. It will keep the company profile, users, relays, gateways, feeders, and setup records.</p>
+                        <table class="table table-bordered table-striped">
+                            <tr><th>Company</th><td>{{ company.name }}</td></tr>
+                            <tr><th>Registered relays kept</th><td>{{ counts.relay_count }}</td></tr>
+                            <tr><th>Hourly/readings deleted</th><td>{{ counts.reading_count }}</td></tr>
+                            <tr><th>Relay events deleted</th><td>{{ counts.event_count }}</td></tr>
+                            <tr><th>Fault records deleted</th><td>{{ counts.fault_count }}</td></tr>
+                            <tr><th>Command logs deleted</th><td>{{ counts.command_count }}</td></tr>
+                            <tr><th>Desktop activities deleted</th><td>{{ counts.desktop_activity_count }}</td></tr>
+                            <tr><th>Notifications deleted</th><td>{{ counts.notification_count }}</td></tr>
+                            <tr><th>Total records deleted</th><td><strong>{{ total_records }}</strong></td></tr>
+                        </table>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Type <strong>{{ confirm_text }}</strong> to confirm</label>
+                                <input type="text" name="confirm_text" class="form-control" autocomplete="off" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger waves-effect">
+                                <i class="material-icons">delete_sweep</i>
+                                <span>Clear Station Data</span>
+                            </button>
+                            <a href="{% url 'authentications:fiiniix-manage-companies' %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i>
+                                <span>Cancel</span>
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

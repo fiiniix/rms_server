@@ -1,0 +1,120 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>{{ company.name }} Staff</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 text-right">
+                <a href="{% url 'authentications:company-admin-dashboard' %}" class="btn btn-default waves-effect">
+                    <i class="material-icons">dashboard</i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'authentications:create-company-staff' %}" class="btn btn-primary waves-effect">
+                    <i class="material-icons">person_add</i>
+                    <span>Create Staff</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Company Admins</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Level</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for staff in admins %}
+                                    <tr>
+                                        <td>{{ staff.get_full_name }}</td>
+                                        <td>{{ staff.email }}</td>
+                                        <td>{{ staff.phone_number }}</td>
+                                        <td>{{ staff.staff_id_number }}</td>
+                                        <td>{{ staff.admin_level|default:"-" }}</td>
+                                        <td>
+                                            <a href="{% url 'authentications:edit-company-staff' staff.id %}" class="btn btn-xs btn-primary waves-effect">
+                                                <i class="material-icons">edit</i>
+                                                <span>Edit</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No company admins found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Company Staff</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Position</th>
+                                    <th>Area Office</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for staff in staff_members %}
+                                    <tr>
+                                        <td>{{ staff.get_full_name }}</td>
+                                        <td>{{ staff.email }}</td>
+                                        <td>{{ staff.phone_number }}</td>
+                                        <td>{{ staff.staff_id_number }}</td>
+                                        <td>{{ staff.staff_position|default:"-" }}</td>
+                                        <td>{{ staff.area_office|default:"-" }}</td>
+                                        <td>
+                                            <a href="{% url 'authentications:edit-company-staff' staff.id %}" class="btn btn-xs btn-primary waves-effect">
+                                                <i class="material-icons">edit</i>
+                                                <span>Edit</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center">No staff members found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,291 @@
+
+{% extends "base_power_system.html" %}
+{%  load static %}
+{% block title %}SPS(power){% endblock %}  <!-- Smart Power System -->
+{% block content %}
+<!--<link rel="stylesheet" href="{% static 'css/style3.css' %}" type="text/css">-->
+<link rel="stylesheet" href="{% static 'flags/sprite.css' %}" />
+
+<!-- Page Loader -->
+
+{% include 'component/loader.html' %}
+<!-- #END# Page Loader -->
+ <!-- Top Bar -->
+{% include 'component/nav.html' %}
+ <!-- End Top Bar -->
+ <!-- Sidebar -->
+ {% include 'component/sidebar.html' %}
+ <!-- End Sidebar -->
+
+ <section class="content">
+    <div class="container-fluid">
+        <div class="header">
+            <h2>Edit Relay</h2>
+        </div>
+        
+        <!-- Textarea -->
+        <div class="row clearfix">
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h4>Relay Code: {{pp.code}}</h4>                      
+                    <div class="body">    
+                        <!--<div class="form-group">-->   
+                            <form action="{% url 'relaysystem:collector-edit' pp.device_id %}" method="post"  novalidate>
+                               {%comment%} {% include 'partials/_messages.html' %} {%endcomment%}
+                                {% csrf_token %}
+            
+                                    {% for field in stationUpdateForm %}
+                                    <div>
+                                        {{ field.errors }}
+                                    {{ field.label_tag }}
+                                        {{ field }}
+                                    </div>
+                                    <br />
+                                    {% endfor %} 
+    
+                                    <br />
+                                    <br />
+                                  <div class="form-group">
+                                    <button class="btn btn-primary btn-block" type="submit" name="">Update</button>
+                                  </div>                                
+                            </form> 
+                        <!--</div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- #END# Textarea -->
+       
+    </div>
+</section>
+{% block js_script %}
+
+<script>
+    $(document).ready(function () {
+        $('#id_state').click(function () {
+            var stateId = $(this).val();
+            if (stateId) {
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices2" %}',
+                    type: 'GET',
+                    data: {'state_id': stateId},
+                    success: function (data) {
+                        $('#id_local_gov_area').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_local_gov_area').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                            console.log(value)
+                        });
+                    }
+                });
+            } else {
+                $('#id_local_gov_area').empty();
+            }
+            
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_company').click(function () {
+            var companyId = $(this).val();
+            if (companyId) {
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices3" %}',
+                    type: 'GET',
+                    data: {'company_id': companyId},
+                    success: function (data) {
+                        //var instance = JSON.parse(data["serialized_data"]);
+                         console.log(data)
+                         //console.log(data.region_choices[3])
+                         //var fields = instance[0]["fields"]; 
+                        $('#id_region').empty();
+                      
+                        $.each(data, function (index , choice) {
+                            $('#id_region').append('<option value="' + choice[0] + '">' + choice[1] + '</option>');
+                           // $('#id_region').append($('<option></option>').attr('value', choice[0]).text(choice[1]));
+                            //$('#id_region').append('<option value="' + choice[0] + '">'+ choice[1] + '</option>');
+                        //console.log(choice[0])
+                        //console.log(choice[1])
+                        });
+                    }
+                });
+            } else {
+                $('#id_region').empty();
+            }
+            
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_region').click(function () {
+            var regionId = $(this).val();
+            if (regionId) {
+
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices4" %}',
+                    type: 'GET',
+                    data: {'region_id': regionId},
+                    success: function (data) {
+                        $('#id_area_office').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_area_office').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#id_area_office').empty();
+            }
+             
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_area_office').click(function () {
+            var areaId = $(this).val();
+            if (areaId) {
+
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices5" %}',
+                    type: 'GET',
+                    data: {'area_office_id': areaId},
+                    success: function (data) {
+                        $('#id_service_centre').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_service_centre').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#id_service_centre').empty();
+            }
+             
+        });
+    });
+</script>
+{% endblock %}
+ {% endblock %}
+
+ {%comment%}
+ {% load static %}
+<!DOCTYPE html>
+<html>
+
+
+
+<body>
+
+    {% block content %}
+    <form>
+        {{ relay_form.non_field_errors }}
+        <div class="form-line">
+            {{ relay_form.user_profile.errors }}
+            <label for="{{ relay_form.user_profile.id_for_label }}">User:</label>
+            {{ relay_form.user_profile }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.company.errors }}
+            <label for="{{ relay_form.company.id_for_label }}">Your company:</label>
+            {{ relay_form.company }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.relay_name.errors }}
+            <label for="{{ relay_form.relay_name.id_for_label }}">Your relay_name:</label>
+            {{ relay_form.relay_name }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.code.errors }}
+            <label for="{{ relay_form.code.id_for_label }}">Your code:</label>
+            {{ relay_form.code }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.subrelay_name.errors }}
+            <label for="{{ relay_form.subrelay_name.id_for_label }}">Your substation_name:</label>
+            {{ relay_form.subrelay_name }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.longitude.errors }}
+            <label for="{{ relay_form.longitude.id_for_label }}">Your longitude:</label>
+            {{ relay_form.longitude }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.latitude.errors }}
+            <label for="{{ relay_form.latitude.id_for_label }}">Your latitude:</label>
+            {{ relay_form.latitude }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.area_office.errors }}
+            <label for="{{ relay_form.area_office.id_for_label }}">Your area_office:</label>
+            {{ relay_form.area_office }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.region.errors }}
+            <label for="{{ relay_form.region.id_for_label }}">Your region:</label>
+            {{ relay_form.region }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.country.errors }}
+            <label for="{{ relay_form.country.id_for_label }}">Your country:</label>
+            {{ relay_form.country }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.local_gov_area.errors }}
+            <label for="{{ relay_form.local_gov_area.id_for_label }}">Your local_gov_area:</label>
+            {{ relay_form.local_gov_area }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.state.errors }}
+            <label for="{{ relay_form.state.id_for_label }}">Your state:</label>
+            {{ relay_form.state }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.rated_current_a.errors }}
+            <label for="{{ relay_form.rated_current_a.id_for_label }}">Your rated_current_a:</label>
+            {{ relay_form.rated_current_a }}
+        </div>
+        <div class="form-line">
+            {{ relay_form.zipcode.errors }}
+            <label for="{{ relay_form.zipcode.id_for_label }}">Your zipcode:</label>
+            {{ relay_form.zipcode }}
+        </div>
+        <br />
+        <br />
+      <div class="form-group">
+        <button class="btn btn-primary btn-block" type="submit" name="">Register</button>
+      </div>
+    </form>
+    <script>
+    $(document).ready(function () {
+        $('#id_company').on('change click', function () {
+            var companyId = $(this).val();
+            var stateSelect = $('#id_state');
+            if (!companyId || !stateSelect.length) {
+                return;
+            }
+            $.ajax({
+                url: '{% url "relaysystem:get_choices6" %}',
+                type: 'GET',
+                data: {'company_id': companyId},
+                success: function (data) {
+                    stateSelect.empty();
+                    stateSelect.append('<option value="">Select state</option>');
+                    $.each(data, function (key, value) {
+                        stateSelect.append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                    });
+                    $('#id_local_gov_area').empty();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+
+</body>
+
+</html>
+{%endcomment%}
+

@@ -1,0 +1,766 @@
+{% extends "base_power_system.html" %}
+{% load static %}
+{% block title %}RMS - Register PCS-9611 Relay{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'flags/sprite.css' %}" />
+{% include 'component/loader.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="header">
+      <h2>SPS</h2>
+    </div>
+
+    <div class="row clearfix">
+      <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+        <div class="card">
+          <div class="header">
+            <h2>Add or Register Relay</h2>
+          </div>
+          <div class="body">
+            {% include 'partials/_messages.html' %}
+
+            <form action="{% url 'relaysystem:relay_register' %}" method="post" novalidate>
+              {% csrf_token %}
+              
+              {% for field in relay_form %}
+                <div class="form-group">
+                  {{ field.errors }}
+                  {{ field.label_tag }}
+                  <div class="form-line">
+                    {{ field }}
+                  </div>
+                  {% if field.help_text %}
+                    <small class="text-muted">{{ field.help_text }}</small>
+                  {% endif %}
+                </div>
+              {% endfor %}
+
+              <div class="form-group m-t-20">
+                <button class="btn btn-primary waves-effect" type="submit">Register</button>
+                <a href="{% url 'relaysystem:home' %}" class="btn btn-default waves-effect m-l-10">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+    $(document).ready(function () {
+        // Country -> no-op
+        $("#id_country").change(function () {});
+
+        // State -> LGA
+        $("#id_state").change(function () {
+            var stateId = $(this).val();
+            if (stateId) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices2' %}",
+                    type: "GET",
+                    data: { state_id: stateId },
+                    success: function (data) {
+                        var sel = $("#id_local_gov_area");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_local_gov_area").empty();
+            }
+        });
+
+        // Company -> Region
+        $("#id_company").change(function () {
+            var cid = $(this).val();
+            if (cid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices3' %}",
+                    type: "GET",
+                    data: { company_id: cid },
+                    success: function (data) {
+                        var sel = $("#id_region");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_region").empty();
+            }
+        });
+
+        // Region -> Area office
+        $("#id_region").change(function () {
+            var rid = $(this).val();
+            if (rid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices4' %}",
+                    type: "GET",
+                    data: { regional_office_id: rid },
+                    success: function (data) {
+                        var sel = $("#id_area_office");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_area_office").empty();
+            }
+        });
+
+        // Area office -> Service centre
+        $("#id_area_office").change(function () {
+            var aid = $(this).val();
+            if (aid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices5' %}",
+                    type: "GET",
+                    data: { area_office_id: aid },
+                    success: function (data) {
+                        var sel = $("#id_service_centre");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_service_centre").empty();
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+
+##################################################################################################
+
+
+
+{% extends "base_power_system.html" %}
+{% load static %}
+{% block title %}RMS - Register PCS-9611 Relay{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'flags/sprite.css' %}" />
+<style>
+  .rms-register-page {
+      background: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.1) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
+        #f8fafc;
+      min-height: 100vh;
+      padding: 80px 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .rms-hero {
+      background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+      color: #fff;
+      border-radius: 30px;
+      padding: 48px;
+      margin-bottom: 40px;
+      box-shadow: 0 25px 50px -12px rgba(67, 56, 202, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      position: relative;
+      overflow: hidden;
+      max-width: 1100px;
+      margin: 0 auto 32px;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .rms-hero .icon-circle {
+      width: 90px; height: 90px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: pulse-soft 3s infinite ease-in-out;
+    }
+    .rms-hero h1 { margin: 0 0 8px 0; font-size: 36px; font-weight: 900; letter-spacing: -0.03em; }
+    .rms-hero p  { margin: 0; opacity: 0.85; font-size: 17px; max-width: 650px; line-height: 1.6; }
+    .rms-hero .badge { background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+
+    .rms-form-box {
+      background: #fff;
+      border-radius: 40px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 40px 60px -15px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(241, 245, 249, 1);
+      max-width: 1100px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .rms-card {
+      padding: 48px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: all 0.4s ease;
+    }
+    .rms-card:last-of-type { border-bottom: none; }
+    .rms-card h3 {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 32px;
+      color: #0f172a;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .rms-card h3 .step {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: #6366f1; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900;
+      box-shadow: 0 8px 15px rgba(99, 102, 241, 0.25);
+    }
+    .rms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px 20px;
+    }
+    .rms-field { display: flex; flex-direction: column; }
+    .rms-field label {
+      font-weight: 600;
+      color: #475569;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px;
+      transition: color 0.2s ease;
+    }
+    .rms-field:focus-within label { color: #4338ca; }
+    .rms-field label .req { color: #e53e3e; }
+    .rms-field .help {
+      font-size: 11px; color: #94a3b8; margin-top: 4px;
+    }
+    .rms-field input, .rms-field select, .rms-field textarea {
+      border: 2px solid #f1f5f9;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .rms-field input::placeholder,
+    .rms-field textarea::placeholder {
+      color: #94a3b8;
+      opacity: 1;
+    }
+    .rms-field input:focus, .rms-field select:focus, .rms-field textarea:focus {
+      border-color: #818cf8;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      outline: none;
+    }
+    .rms-field .errors {
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .rms-actions {
+      display: flex; gap: 12px; align-items: center;
+    }
+    .rms-btn {
+      border: none; border-radius: 20px;
+      padding: 18px 44px;
+      font-size: 17px; font-weight: 800;
+      cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .rms-btn-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 10px 30px -10px rgba(79, 70, 229, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .rms-btn-primary:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.7);
+    }
+    .rms-btn-primary:active { transform: translateY(-2px); }
+
+  .rms-btn-fancy {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rms-btn-fancy::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -30%;
+    width: 120%;
+    height: 120%;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    transform: rotate(12deg) translateX(-120%);
+    transition: transform 0.8s ease;
+    pointer-events: none;
+  }
+
+  .rms-btn-fancy:hover::before {
+    transform: rotate(12deg) translateX(120%);
+  }
+
+  .rms-btn-icon {
+    font-size: 28px;
+    line-height: 1;
+    margin-right: 4px;
+  }
+
+  .rms-btn-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.75;
+    text-transform: none;
+  }
+
+    .rms-btn-ghost {
+      background: #f1f5f9; color: #64748b;
+      padding: 18px 30px;
+    }
+    .rms-btn-ghost:hover { background: #e2e8f0; color: #0f172a; }
+    .rms-alert {
+      padding: 14px 18px; border-radius: 12px;
+      margin: 0 auto 20px; font-size: 14px;
+      max-width: 1100px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .rms-alert-error { background: #fff5f5; color: #c53030; border-left: 4px solid #e53e3e; }
+    .rms-alert-success { background: #f0fff4; color: #276749; border-left: 4px solid #38a169; }
+    .rms-section-divider {
+      display: flex; align-items: center; gap: 12px;
+      color: #94a3b8; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      margin: 12px 0 24px;
+      font-weight: 700;
+    }
+    .rms-section-divider::before, .rms-section-divider::after {
+      content: ''; flex: 1; height: 2px; background: #f1f5f9;
+    }
+    .rms-info-box {
+      background: rgba(79, 70, 229, 0.05);
+      border: 1px solid rgba(79, 70, 229, 0.1);
+      padding: 16px 20px; border-radius: 16px;
+      margin-bottom: 32px; font-size: 14px; color: #475569;
+      backdrop-filter: blur(8px);
+    }
+    .rms-info-box strong { color: #1e293b; }
+
+    .rms-field input:disabled,
+    .rms-field select:disabled,
+    .rms-field textarea:disabled {
+      background: #f8fafc;
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+    @media (max-width: 768px) {
+      .rms-hero { flex-direction: column; text-align: center; }
+      .rms-card { padding: 22px 18px; }
+      .rms-hero { padding: 22px 18px; }
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'component/loader.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content rms-register-page">
+  <div class="container-fluid">
+
+    <!-- Hero header -->
+    <div class="rms-hero">
+      <div class="icon-circle">🛡️</div>
+      <div style="flex: 1;">
+        <h1>Register a new PCS-9611 Relay</h1>
+        <p>Provision a new substation device into the Relay Monitor System. Once registered, the
+           field gateway (Pico / Nano) will start streaming live measurements via Modbus RTU / IEC-103.</p>
+      </div>
+      <div>
+        <span class="badge">RMS&nbsp;v1.0</span>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="rms-alert rms-alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+          <span>{% if message.tags == 'error' %}⚠️{% else %}✅{% endif %}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if relay_form.non_field_errors %}
+      <div class="rms-alert rms-alert-error">
+        <span>⚠️</span>
+        <span>{{ relay_form.non_field_errors }}</span>
+      </div>
+    {% endif %}
+
+    <form action="{% url 'relaysystem:relay_register' %}" method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="rms-form-box">
+        <!-- Section 1: Identity -->
+        <div class="rms-card">
+          <h3><span class="step">1</span> Relay identity</h3>
+          <div class="rms-grid">
+            <div class="rms-field">
+              <label for="{{ relay_form.relay_name.id_for_label }}">
+                Relay name <span class="req">*</span>
+              </label>
+              {{ relay_form.relay_name }}
+              <div class="help">A human-readable name, e.g. "AEDC-KEFFI-01"</div>
+              {{ relay_form.relay_name.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.code.id_for_label }}">
+                Unique code <span class="req">*</span>
+              </label>
+              {{ relay_form.code }}
+              <div class="help">Used as the MQTT topic id. Letters, digits, hyphens only.</div>
+              {{ relay_form.code.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.relay_model.id_for_label }}">
+                Relay model <span class="req">*</span>
+              </label>
+              {{ relay_form.relay_model }}
+              {{ relay_form.relay_model.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.function.id_for_label }}">
+                Function
+              </label>
+              {{ relay_form.function }}
+              <div class="help">What the relay protects (feeder, transformer, line…)</div>
+              {{ relay_form.function.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Location -->
+        <div class="rms-card">
+          <h3><span class="step">2</span> Location & substation</h3>
+          <div class="rms-info-box">
+            <strong>Tip:</strong> The cascading choice lists below are populated live via AJAX.
+            Pick a company first, then a region, etc.
+          </div>
+          <div class="rms-grid">
+            <div class="rms-field">
+              <label for="{{ relay_form.company.id_for_label }}">Company <span class="req">*</span></label>
+              {{ relay_form.company }}
+              {{ relay_form.company.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.region.id_for_label }}">Region <span class="req">*</span></label>
+              {{ relay_form.region }}
+              {{ relay_form.region.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.area_office.id_for_label }}">Area office <span class="req">*</span></label>
+              {{ relay_form.area_office }}
+              {{ relay_form.area_office.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.service_centre.id_for_label }}">Service centre</label>
+              {{ relay_form.service_centre }}
+              {{ relay_form.service_centre.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.substation_name.id_for_label }}">Substation name</label>
+              {{ relay_form.substation_name }}
+              {{ relay_form.substation_name.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.bay_number.id_for_label }}">Bay number</label>
+              {{ relay_form.bay_number }}
+              {{ relay_form.bay_number.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.location.id_for_label }}">Location / address</label>
+              {{ relay_form.location }}
+              {{ relay_form.location.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.country.id_for_label }}">Country <span class="req">*</span></label>
+              {{ relay_form.country }}
+              {{ relay_form.country.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.state.id_for_label }}">State <span class="req">*</span></label>
+              {{ relay_form.state }}
+              {{ relay_form.state.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.local_gov_area.id_for_label }}">LGA</label>
+              {{ relay_form.local_gov_area }}
+              {{ relay_form.local_gov_area.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.zipcode.id_for_label }}">Zipcode</label>
+              {{ relay_form.zipcode }}
+              {{ relay_form.zipcode.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Ratings -->
+        <div class="rms-card">
+          <h3><span class="step">3</span> Electrical ratings</h3>
+          <div class="rms-grid">
+            <div class="rms-field">
+              <label for="{{ relay_form.rated_voltage_kv.id_for_label }}">Rated voltage (kV)</label>
+              {{ relay_form.rated_voltage_kv }}
+              {{ relay_form.rated_voltage_kv.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.rated_current_a.id_for_label }}">Rated current (A)</label>
+              {{ relay_form.rated_current_a }}
+              {{ relay_form.rated_current_a.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.rated_frequency_hz.id_for_label }}">Rated frequency (Hz)</label>
+              {{ relay_form.rated_frequency_hz }}
+              {{ relay_form.rated_frequency_hz.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.ct_ratio_primary.id_for_label }}">CT primary</label>
+              {{ relay_form.ct_ratio_primary }}
+              {{ relay_form.ct_ratio_primary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.ct_ratio_secondary.id_for_label }}">CT secondary</label>
+              {{ relay_form.ct_ratio_secondary }}
+              {{ relay_form.ct_ratio_secondary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.vt_ratio_primary.id_for_label }}">VT primary</label>
+              {{ relay_form.vt_ratio_primary }}
+              {{ relay_form.vt_ratio_primary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.vt_ratio_secondary.id_for_label }}">VT secondary</label>
+              {{ relay_form.vt_ratio_secondary }}
+              {{ relay_form.vt_ratio_secondary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.longitude.id_for_label }}">Longitude</label>
+              {{ relay_form.longitude }}
+              {{ relay_form.longitude.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.latitude.id_for_label }}">Latitude</label>
+              {{ relay_form.latitude }}
+              {{ relay_form.latitude.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Communication -->
+        <div class="rms-card">
+          <h3><span class="step">4</span> Communication settings</h3>
+          <div class="rms-section-divider">Primary protocol</div>
+          <div class="rms-grid">
+            <div class="rms-field">
+              <label for="{{ relay_form.protocol_primary.id_for_label }}">Protocol</label>
+              {{ relay_form.protocol_primary }}
+              {{ relay_form.protocol_primary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.secondary_protocol_unused.id_for_label }}">Secondary protocol</label>
+              {{ relay_form.protocol_secondary }}
+              <div class="help">Backup channel (optional)</div>
+              {{ relay_form.protocol_secondary.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.serial_port.id_for_label }}">Serial port</label>
+              {{ relay_form.serial_port }}
+              <div class="help">e.g. <code>/dev/ttyUSB0</code> or <code>COM3</code></div>
+              {{ relay_form.serial_port.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.baud_rate.id_for_label }}">Baud rate</label>
+              {{ relay_form.baud_rate }}
+              {{ relay_form.baud_rate.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.parity.id_for_label }}">Parity</label>
+              {{ relay_form.parity }}
+              {{ relay_form.parity.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.stop_bits.id_for_label }}">Stop bits</label>
+              {{ relay_form.stop_bits }}
+              {{ relay_form.stop_bits.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.slave_id.id_for_label }}">Modbus slave / IEC-103 link address</label>
+              {{ relay_form.slave_id }}
+              {{ relay_form.slave_id.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Lifecycle -->
+        <div class="rms-card">
+          <h3><span class="step">5</span> Lifecycle & status</h3>
+          <div class="rms-grid">
+            <div class="rms-field">
+              <label for="{{ relay_form.installed_at.id_for_label }}">Installed on</label>
+              {{ relay_form.installed_at }}
+              {{ relay_form.installed_at.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.commissioned_at.id_for_label }}">Commissioned on</label>
+              {{ relay_form.commissioned_at }}
+              {{ relay_form.commissioned_at.errors }}
+            </div>
+            <div class="rms-field">
+              <label for="{{ relay_form.is_active.id_for_label }}">Active?</label>
+              {{ relay_form.is_active }}
+              <div class="help">Uncheck to decommission the relay (it will no longer receive data).</div>
+              {{ relay_form.is_active.errors }}
+            </div>
+            <div class="rms-field" style="grid-column: 1 / -1;">
+              <label for="{{ relay_form.notes.id_for_label }}">Notes</label>
+              {{ relay_form.notes }}
+              {{ relay_form.notes.errors }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="rms-card rms-card-actions">
+          <div class="rms-actions">
+            <button type="submit" class="rms-btn rms-btn-primary rms-btn-fancy">
+              <span class="rms-btn-icon">⚡</span>
+              <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                <span>Register relay</span>
+                <span class="rms-btn-sub">Provision &amp; start streaming</span>
+              </div>
+            </button>
+            <a href="{% url 'relaysystem:home' %}" class="rms-btn rms-btn-ghost">
+              <span>←</span> Cancel
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+    $(document).ready(function () {
+        // Country -> no-op
+        $("#id_country").change(function () {});
+
+        // State -> LGA
+        $("#id_state").change(function () {
+            var stateId = $(this).val();
+            if (stateId) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices2' %}",
+                    type: "GET",
+                    data: { state_id: stateId },
+                    success: function (data) {
+                        var sel = $("#id_local_gov_area");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_local_gov_area").empty();
+            }
+        });
+
+        // Company -> Region
+        $("#id_company").change(function () {
+            var cid = $(this).val();
+            if (cid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices3' %}",
+                    type: "GET",
+                    data: { company_id: cid },
+                    success: function (data) {
+                        var sel = $("#id_region");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_region").empty();
+            }
+        });
+
+        // Region -> Area office
+        $("#id_region").change(function () {
+            var rid = $(this).val();
+            if (rid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices4' %}",
+                    type: "GET",
+                    data: { regional_office_id: rid },
+                    success: function (data) {
+                        var sel = $("#id_area_office");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_area_office").empty();
+            }
+        });
+
+        // Area office -> Service centre
+        $("#id_area_office").change(function () {
+            var aid = $(this).val();
+            if (aid) {
+                $.ajax({
+                    url: "{% url 'relaysystem:get_choices5' %}",
+                    type: "GET",
+                    data: { area_office_id: aid },
+                    success: function (data) {
+                        var sel = $("#id_service_centre");
+                        sel.empty();
+                        $.each(data, function (k, v) {
+                            sel.append('<option value="' + v[0] + '">' + v[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $("#id_service_centre").empty();
+            }
+        });
+    });
+</script>
+{% endblock %}

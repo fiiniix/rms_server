@@ -1,0 +1,89 @@
+{% extends "base_power_system.html" %}
+{%  load static %}
+{% block title %}SPS(power){% endblock %}  <!-- Smart Power System -->
+{% block content %}
+<style>
+    .fff{
+        padding: 0.375rem 0.75rem;color: #212529; background-color: #fff; border: 1px solid #ced4da; border-radius: 0.25rem;
+    }
+    .cardmy{
+        padding: 1%; margin: 1%;
+    }
+   /* @media screen {
+        .cardmy{
+        padding: 1% !important; margin: 1% !important;
+    }
+    }*/
+    @media (max-width:412px) {
+        .cardmy{
+        padding: 1% !important; margin: 5% !important;
+    }
+    }
+</style>
+
+<!-- Page Loader -->
+{% include 'component/loader.html' %}
+<!-- #END# Page Loader -->
+ <!-- Top Bar -->
+{% include 'component/nav.html' %}
+ <!-- End Top Bar -->
+ <!-- Sidebar -->
+ {% include 'component/sidebar.html' %}
+ <!-- End Sidebar -->
+
+ <section class="content">
+    <div class="container-fluid">
+        <!-- Chart Samples -->
+        <div class="card">
+           
+            <div class="header" style="display: flex !important; padding-left: 1% !important;">
+                <h2 style="margin: 1% !important;">Search Result</h2>
+                <form style="margin: 1% !important;" action="{% url 'relaysystem:relay-search'%}" method="get">
+                    <input style="padding: 0.375rem 0.75rem;color: #212529;
+                    background-color: #fff; border: 1px solid #ced4da; border-radius: 0.25rem;"
+                     type="text" name="q" value="{{ query }}" placeholder="Search for Station By station code">
+                     
+                   {%comment%} {{searchForm.code}} {%endcomment%}
+                    <input type="submit" value="Search">
+                </form>
+                <ul class="header-dropdown m-r--5">
+                    <li class="dropdown">
+                        <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                            <i class="material-icons">more_vert</i>
+                        </a>
+                        <ul class="dropdown-menu pull-right">
+                            <li><a href="javascript:void(0);">Action</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="row">
+                {% if results %}
+                {% for s in results %}
+                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-7 cardmy">
+                    <div class="info-box-4" style=" background-color: aqua !important; border-radius: 1% !important;">
+                        <!--<div class="icon">
+                            <div class="chart chart-bar" data-chartcolor="yellow">6,8,6,8,10</div>
+                        </div>-->
+                        <div class="content">
+                            <div class="text" data-chartcolor="yellow">{{s.code}}</div>
+                            <div class="text"><a class="text" href='{% url "relaysystem:sps_page" s.code %}'>{{s.relay_name}}</a></div>
+                            <div class="text"><a class="text" href="{{ s.get_absolute_url }}">Relay Detail</a></div>
+                            {% if s.device_id %}<div class="text"><a class="text" href='{% url "relaysystem:collector-edit" s.device_id %}'>Edit Gateway</a></div><div class="text"><a class="text" href='{% url "relaysystem:multi-collector-add-relay" s.device_id %}'>Add Relay</a></div>{% endif %}
+                            <div class="text"><a class="text" href='{% url "relaysystem:relay-location" s.code %}'>Relay Map</a></div>
+                            <div class="text">{{s.area_office}}</div>
+                        </div>
+                    </div>
+                </div>
+                {%endfor%}
+            </div>
+            {% else %}
+            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12"><h4> Station not availble to view </h4></div>
+            {%endif%}
+        </div>
+    </div>
+</section>
+
+
+
+ {% endblock %}

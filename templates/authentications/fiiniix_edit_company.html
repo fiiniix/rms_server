@@ -1,0 +1,53 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Edit {{ company.name }}</h2>
+        </div>
+
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>Company Details</h2>
+                    </div>
+                    <div class="body">
+                        <form method="post" enctype="multipart/form-data" class="pretty-form" novalidate>
+                            {% csrf_token %}
+                            <div class="form-grid">
+                            {% for field in form %}
+                                <div class="form-group">
+                                    {{ field.errors }}
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                            {% endfor %}
+                            </div>
+                            <div class="form-actions">
+                            <button type="submit" class="btn btn-primary waves-effect">
+                                <i class="material-icons">save</i>
+                                <span>Save Changes</span>
+                            </button>
+                            <a href="{% url 'authentications:fiiniix-company-detail' company.id %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i>
+                                <span>Back</span>
+                            </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+

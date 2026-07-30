@@ -1,0 +1,237 @@
+{% extends "../base_power_system.html" %}
+{%  load static %}
+{% block title %}Select Company - Registration{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .container-select {
+    width: 100%;
+    max-width: 1200px;
+    padding: 20px;
+  }
+
+  .select-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    padding: 50px 40px;
+    text-align: center;
+  }
+
+  .select-card h1 {
+    color: #333;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .select-card p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+  }
+
+  .companies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .company-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 30px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .company-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-color: #667eea;
+  }
+
+  .company-card input[type="radio"] {
+    display: none;
+  }
+
+  .company-card input[type="radio"]:checked + .company-info {
+    color: white;
+  }
+
+  .company-card input[type="radio"]:checked ~ .company-icon {
+    transform: scale(1.1);
+  }
+
+  .company-card.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .company-card.selected .company-name {
+    color: white;
+  }
+
+  .company-card.selected .company-slug {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .company-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    transition: transform 0.3s ease;
+  }
+
+  .company-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+    margin: 10px 0;
+  }
+
+  .company-slug {
+    font-size: 0.9rem;
+    color: #999;
+    font-style: italic;
+  }
+
+  .form-action {
+    margin-top: 30px;
+  }
+
+  .btn-select {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-select:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: scale(1);
+  }
+
+  .login-link {
+    margin-top: 30px;
+    color: #666;
+  }
+
+  .login-link a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .login-link a:hover {
+    text-decoration: underline;
+  }
+
+  .alert {
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .select-card {
+      padding: 30px 20px;
+    }
+
+    .select-card h1 {
+      font-size: 1.8rem;
+    }
+
+    .companies-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container-select">
+  <div class="select-card">
+    <h1>Select Your Company</h1>
+    <p>Choose the company you want to register with</p>
+
+    {% include 'partials/_messages.html' %}
+
+    {% if companies %}
+      <form method="POST">
+        {% csrf_token %}
+        <div class="companies-grid" id="companiesGrid">
+          {% for company in companies %}
+            <label class="company-card" id="company-card-{{ company.id }}">
+              <input type="radio" name="company_id" value="{{ company.id }}" onchange="updateSelection(this)">
+              <div class="company-icon">🏢</div>
+              <div class="company-info">
+                <div class="company-name">{{ company.name }}</div>
+                <div class="company-slug">{{ company.slug }}</div>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="form-action">
+          <button type="submit" class="btn-select" id="selectBtn" disabled>Continue to Registration</button>
+        </div>
+      </form>
+    {% else %}
+      <div class="alert alert-warning">
+        No companies available at this time. Please contact the administrator.
+      </div>
+    {% endif %}
+
+    <div >
+      Already have an account? <a href="{% url 'authentications:userlogin' %}">Login here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateSelection(radio) {
+    // Remove selected class from all cards
+    document.querySelectorAll('.company-card').forEach(card => {
+      card.classList.remove('selected');
+    });
+
+    // Add selected class to selected card
+    if (radio.checked) {
+      radio.parentElement.classList.add('selected');
+      document.getElementById('selectBtn').disabled = false;
+    }
+  }
+
+  // Initialize card click handling
+  document.querySelectorAll('.company-card').forEach(card => {
+    card.addEventListener('click', function(e) {
+      if (e.target.type !== 'radio') {
+        const radio = this.querySelector('input[type="radio"]');
+        radio.checked = true;
+        updateSelection(radio);
+      }
+    });
+  });
+</script>
+
+{% endblock %}

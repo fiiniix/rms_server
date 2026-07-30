@@ -1,0 +1,78 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>{{ company.name }} Admin Dashboard</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-blue">
+                    <div class="icon"><i class="material-icons">people</i></div>
+                    <div class="content">
+                        <div class="text">STAFF</div>
+                        <div class="number">{{ total_staff }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-green">
+                    <div class="icon"><i class="material-icons">admin_panel_settings</i></div>
+                    <div class="content">
+                        <div class="text">ADMINS</div>
+                        <div class="number">{{ total_admins }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-orange">
+                    <div class="icon"><i class="material-icons">verified_user</i></div>
+                    <div class="content">
+                        <div class="text">ADMIN LEVEL</div>
+                        <div class="number">{{ admin_level|default:"-" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header"><h2>Company Staff Management</h2></div>
+                    <div class="body">
+                        <a href="{% url 'authentications:manage-company-staff' %}" class="btn btn-primary waves-effect"><i class="material-icons">manage_accounts</i><span>Manage Staff</span></a>
+                        <a href="{% url 'authentications:create-company-staff' %}" class="btn btn-success waves-effect"><i class="material-icons">person_add</i><span>Create Staff</span></a>
+                        <a href="{% url 'relaysystem:home' %}" class="btn btn-default waves-effect"><i class="material-icons">home</i><span>Home</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header"><h2>Company Setup</h2></div>
+                    <div class="body">
+                        <a href="{% url 'authentications:company-setup-list' 'regions' %}" class="btn btn-primary waves-effect"><i class="material-icons">public</i><span>Regions</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'area-offices' %}" class="btn btn-primary waves-effect"><i class="material-icons">domain</i><span>Area Offices</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'service-centres' %}" class="btn btn-primary waves-effect"><i class="material-icons">place</i><span>Service Centres</span></a>
+                        <a href="{% url 'authentications:company-setup-list' '33kv-feeders' %}" class="btn btn-warning waves-effect"><i class="material-icons">bolt</i><span>33kV Feeders</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'states' %}" class="btn btn-info waves-effect"><i class="material-icons">map</i><span>States</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'lgas' %}" class="btn btn-info waves-effect"><i class="material-icons">location_city</i><span>LGAs</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'staff-levels' %}" class="btn btn-success waves-effect"><i class="material-icons">leaderboard</i><span>Staff Levels</span></a>
+                        <a href="{% url 'authentications:company-setup-list' 'staff-positions' %}" class="btn btn-success waves-effect"><i class="material-icons">badge</i><span>Staff Positions</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+

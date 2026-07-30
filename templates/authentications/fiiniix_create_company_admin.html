@@ -1,0 +1,59 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Create Company Admin - {{ company.name }}</h2>
+        </div>
+
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>Profile Admin Details</h2>
+                    </div>
+                    <div class="body">
+                        <div class="form-note">
+                            Fiiniix must create up to {{ max_profile_admins }} company profile admins for {{ company.name }}. {{ admin_slots_remaining }} admin slot(s) remaining. These admins will login and add other company users.
+                        </div>
+                        <form method="post" class="pretty-form" novalidate>
+                            {% csrf_token %}
+                            <div class="form-grid">
+                            {% for field in form %}
+                                {% if field.name != 'is_admin' %}
+                                    <div class="form-group">
+                                        {{ field.errors }}
+                                        {{ field.label_tag }}
+                                        {{ field }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            </div>
+                            <div class="form-actions">
+                            <button type="submit" class="btn btn-primary waves-effect">
+                                <i class="material-icons">admin_panel_settings</i>
+                                <span>Create Admin</span>
+                            </button>
+                            <a href="{% url 'authentications:fiiniix-company-users' company.id %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i>
+                                <span>Back</span>
+                            </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,33 @@
+{% extends "base_power_system.html" %}
+{% block title %}Add Relay to Multi Collector{% endblock %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+<section class="content">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="header"><h2>Add Relay to {{ device.name }}</h2></div>
+      <div class="body" style="padding-top:0;">
+        <p style="color:#667; margin:0 0 12px;">Gateway, site, communication, and operator access are inherited from the collector. Fill in only relay-specific details here unless a field is missing.</p>
+      </div>
+      <div class="body">
+        {% include 'partials/_messages.html' %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="col-md-6" style="margin-bottom:12px;">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary" type="submit">Add Relay</button>
+          <a class="btn btn-default" href="{% url 'relaysystem:home' %}">Back</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

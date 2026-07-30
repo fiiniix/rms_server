@@ -1,0 +1,89 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Create Staff{% if company %} - {{ company.name }}{% endif %}</h2>
+        </div>
+
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>Staff Details</h2>
+                    </div>
+                    <div class="body">
+                        <form method="post" class="pretty-form" novalidate>
+                            {% csrf_token %}
+                            <div class="form-grid">
+                            {% for field in form %}
+                                {% if field.name == 'is_admin' %}
+                                <div class="form-group checkbox-field">
+                                    {{ field.errors }}
+                                    <label class="checkbox-control" for="{{ field.id_for_label }}">
+                                        {{ field }}
+                                        <span>{{ field.label }}</span>
+                                    </label>
+                                </div>
+                                {% elif field.name == 'admin_level' %}
+                                <div class="form-group admin-level-field">
+                                    {{ field.errors }}
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                                {% else %}
+                                <div class="form-group">
+                                    {{ field.errors }}
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                            </div>
+                            <div class="form-actions">
+                            <button type="submit" class="btn btn-primary waves-effect">
+                                <i class="material-icons">save</i>
+                                <span>Create Staff</span>
+                            </button>
+                            <a href="{% url 'authentications:manage-company-staff' %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i>
+                                <span>Back</span>
+                            </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var adminCheckbox = document.getElementById('id_is_admin');
+        var adminLevelField = document.querySelector('.admin-level-field');
+        var adminLevelSelect = document.getElementById('id_admin_level');
+
+        if (!adminCheckbox || !adminLevelField || !adminLevelSelect) {
+            return;
+        }
+
+        function toggleAdminLevel() {
+            if (adminCheckbox.checked) {
+                adminLevelField.classList.add('is-visible');
+            } else {
+                adminLevelField.classList.remove('is-visible');
+                adminLevelSelect.value = '';
+            }
+        }
+
+        adminCheckbox.addEventListener('change', toggleAdminLevel);
+        toggleAdminLevel();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+        <div class="block-header">
+            <h2>{{ company.name }} - {{ title }}</h2>
+        </div>
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>{{ title }}</h2>
+                        <a href="{% url 'authentications:company-setup-create' setup_type %}" class="btn btn-primary waves-effect">
+                            <i class="material-icons">add</i><span>Add New</span>
+                        </a>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Slug</th>
+                                    <th>Parent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in objects %}
+                                <tr>
+                                    <td>
+                                        {% if setup_type == 'states' %}
+                                            {{ item.stateName }}
+                                        {% elif setup_type == 'lgas' %}
+                                            {{ item.localGovName }}
+                                        {% else %}
+                                            {{ item.name }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.slug|default:"-" }}</td>
+                                    <td>
+                                        {% if setup_type == 'area-offices' %}
+                                            {{ item.region }}
+                                        {% elif setup_type == 'service-centres' %}
+                                            {{ item.areaOffice }}
+                                        {% elif setup_type == 'lgas' %}
+                                            {{ item.state }}
+                                        {% elif setup_type == '33kv-feeders' %}
+                                            {{ item.region|default:"-" }} / {{ item.area_office|default:"-" }}
+                                        {% else %}
+                                            {{ item.company|default:"-" }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'authentications:company-setup-edit' setup_type item.id %}" class="btn btn-xs btn-primary waves-effect">Edit</a>
+                                        <a href="{% url 'authentications:company-setup-delete' setup_type item.id %}" class="btn btn-xs btn-danger waves-effect">Delete</a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center">No entries yet.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="form-actions">
+                            <a href="{% url 'authentications:company-admin-dashboard' %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">arrow_back</i><span>Dashboard</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

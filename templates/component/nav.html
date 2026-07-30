@@ -1,0 +1,94 @@
+{% load static %}
+<!-- Overlay For Sidebars -->
+<link rel="stylesheet" href="{% static 'css/fontawesome-all.min.css' %}">
+<style>
+  .fa-solid { font-size: 30px; }
+  .fa-solid[data-count]:after {
+    position: absolute;
+    right: 0%;
+    top: 1%;
+    content: attr(data-count);
+    font-size: 45%;
+    padding: .6em;
+    border-radius: 999px;
+    line-height: .75em;
+    color: white;
+    background: rgba(255, 0, 0, .85);
+    text-align: center;
+    min-width: 2em;
+    font-weight: bold;
+  }
+  .navbar .dropdown-menu.app-dropdown-menu { z-index: 3000; }
+</style>
+<div class="overlay"></div>
+<!-- #END# Overlay For Sidebars -->
+<!-- Search Bar -->
+<div class="search-bar">
+    <div class="search-icon"><i class="material-icons">search</i></div>
+    <input type="text" placeholder="START TYPING...">
+    <div class="close-search"><i class="material-icons">close</i></div>
+</div>
+<!-- #END# Search Bar -->
+<!-- Top Bar -->
+<nav class="navbar" style="background: linear-gradient(90deg, #063d47 0%, #063d47 52%, #3cd5f0 100%) !important; border-bottom: 1px solid rgba(31,79,143,.14) !important;">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <a href="javascript:void(0);" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse" aria-expanded="false"></a>
+      <a href="javascript:void(0);" class="bars"></a>
+      <a class="navbar-brand" href="/"><img width="90" height="35" src="{{ brand_logo_url }}" alt="{% if brand_company %}{{ brand_company.name }}{% else %}Logo{% endif %}" /></a>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div id="mydiv"></div>
+    <ul class="nav navbar-nav navbar-right app-navbar-actions" style="margin-right: 8px;">
+      {% if user.company_profile and user.company_profile.is_admin %}
+      <li class="dropdown app-dropdown">
+        <a href="javascript:void(0);" class="dropdown-toggle" data-navbar-dropdown="true" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="color: #ffffff;">
+          <i class="material-icons">settings</i>
+        </a>
+        <ul class="dropdown-menu pull-right app-dropdown-menu" style="min-width: 220px;">
+          <li class="header">SETTINGS</li>
+          <li><a href="{% url 'authentications:company-theme-settings' %}"><i class="material-icons">palette</i>Theme Settings</a></li>
+          <li><a href="{% url 'authentications:company-admin-dashboard' %}"><i class="material-icons">admin_panel_settings</i>Company Admin</a></li>
+        </ul>
+      </li>
+      {% endif %}
+
+      <li class="dropdown app-dropdown">
+        <a href="javascript:void(0);" class="dropdown-toggle" data-navbar-dropdown="true" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+          <img src="{% static 'images/notifications.png' %}" width="40" height="40" alt="Notifications" />
+          <p class="label-count" id="notifiCount">0</p>
+        </a>
+        <ul class="dropdown-menu pull-right app-dropdown-menu" style="min-width: 320px;">
+          <li class="header">NOTIFICATIONS</li>
+          <li class="body">
+            <ul class="menu" id="notify" style="width: 100%;"></ul>
+          </li>
+          <li class="footer">
+            <a href="{% url 'authentications:notification' %}">View All Notifications</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    {% endif %}
+  </div>
+</nav>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var items = document.querySelectorAll('.app-dropdown > a[data-navbar-dropdown="true"]');
+    items.forEach(function (toggle) {
+      toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = toggle.closest('.app-dropdown');
+        document.querySelectorAll('.app-dropdown.open').forEach(function (el) {
+          if (el !== parent) el.classList.remove('open');
+        });
+        parent.classList.toggle('open');
+      });
+    });
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.app-dropdown.open').forEach(function (el) { el.classList.remove('open'); });
+    });
+  });
+</script>

@@ -1,0 +1,55 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Fiiniix Staff Registration Request</h2>
+        </div>
+
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>Owner Staff Details</h2>
+                    </div>
+                    <div class="body">
+                        <div class="form-note">
+                            Submit your Fiiniix staff profile. A superuser or admin staff must approve the request before access is granted.
+                        </div>
+                        <form method="post" class="pretty-form" novalidate>
+                            {% csrf_token %}
+                            <div class="form-grid">
+                            {% for field in form %}
+                                <div class="form-group">
+                                    {{ field.errors }}
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                            {% endfor %}
+                            </div>
+                            <div class="form-actions">
+                            <button type="submit" class="btn btn-primary waves-effect">
+                                <i class="material-icons">send</i>
+                                <span>Submit Request</span>
+                            </button>
+                            <a href="{% url 'authentications:userlogin' %}" class="btn btn-default waves-effect">
+                                <i class="material-icons">login</i>
+                                <span>Login</span>
+                            </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+

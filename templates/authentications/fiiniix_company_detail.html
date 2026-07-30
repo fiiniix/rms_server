@@ -1,0 +1,139 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>{{ company.name }}</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-blue">
+                    <div class="icon"><i class="material-icons">people</i></div>
+                    <div class="content">
+                        <div class="text">TOTAL USERS</div>
+                        <div class="number">{{ total_users }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-green">
+                    <div class="icon"><i class="material-icons">admin_panel_settings</i></div>
+                    <div class="content">
+                        <div class="text">ADMINS</div>
+                        <div class="number">{{ company_admins }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-orange">
+                    <div class="icon"><i class="material-icons">engineering</i></div>
+                    <div class="content">
+                        <div class="text">STAFF</div>
+                        <div class="number">{{ company_staff }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-purple">
+                    <div class="icon"><i class="material-icons">person</i></div>
+                    <div class="content">
+                        <div class="text">MAIN USERS</div>
+                        <div class="number">{{ external_users }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 text-right">
+                <a href="{% url 'authentications:fiiniix-manage-companies' %}" class="btn btn-default waves-effect">
+                    <i class="material-icons">arrow_back</i>
+                    <span>Companies</span>
+                </a>
+                <a href="{% url 'authentications:fiiniix-edit-company' company.id %}" class="btn btn-primary waves-effect">
+                    <i class="material-icons">edit</i>
+                    <span>Edit</span>
+                </a>
+                <a href="{% url 'authentications:fiiniix-company-users' company.id %}" class="btn btn-success waves-effect">
+                    <i class="material-icons">groups</i>
+                    <span>Users</span>
+                </a>
+                <form method="post" action="{% url 'authentications:fiiniix-toggle-company-status' company.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning waves-effect">
+                        <i class="material-icons">power_settings_new</i>
+                        <span>{% if company.is_active %}Deactivate{% else %}Activate{% endif %}</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-md-5">
+                <div class="card">
+                    <div class="header">
+                        <h2>Company Profile</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered">
+                            <tr><th>Name</th><td>{{ company.name }}</td></tr>
+                            <tr><th>Slug</th><td>{{ company.slug }}</td></tr>
+                            <tr><th>Status</th><td>{% if company.is_active %}Active{% else %}Inactive{% endif %}</td></tr>
+                            <tr><th>Email</th><td>{{ company.email|default:"-" }}</td></tr>
+                            <tr><th>Phone</th><td>{{ company.phone|default:"-" }}</td></tr>
+                            <tr><th>Website</th><td>{{ company.website|default:"-" }}</td></tr>
+                            <tr><th>Created</th><td>{{ company_created_at }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-md-7">
+                <div class="card">
+                    <div class="header">
+                        <h2>Recent Users</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in recent_company_users %}
+                                    <tr>
+                                        <td>{{ person.get_full_name }}</td>
+                                        <td>{{ person.email }}</td>
+                                        <td>{% if person.is_admin %}Company Admin{% else %}Company Staff{% endif %}</td>
+                                    </tr>
+                                {% endfor %}
+                                {% for person in recent_main_users %}
+                                    <tr>
+                                        <td>{{ person.get_full_name }}</td>
+                                        <td>{{ person.email }}</td>
+                                        <td>{% if person.is_fiiniix_employee %}Fiiniix{% else %}Main User{% endif %}</td>
+                                    </tr>
+                                {% empty %}
+                                    {% if not recent_company_users %}
+                                        <tr>
+                                            <td colspan="3" class="text-center">No users found.</td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

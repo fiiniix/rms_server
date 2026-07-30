@@ -1,0 +1,137 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+        <div class="block-header">
+            <h2>{{ action_label }} {{ title }}</h2>
+        </div>
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header"><h2>{{ company.name }}</h2></div>
+                    <div class="body">
+                        <form method="post" class="pretty-form" novalidate>
+                            {% csrf_token %}
+                            <div class="form-grid">
+                            {% for field in form %}
+                                <div class="form-group">
+                                    {{ field.errors }}
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                            {% endfor %}
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary waves-effect"><i class="material-icons">save</i><span>{{ action_label }}</span></button>
+                                <a href="{% url 'authentications:company-setup-list' setup_type %}" class="btn btn-default waves-effect"><i class="material-icons">arrow_back</i><span>Back</span></a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% if location_catalog %}
+{{ location_catalog|json_script:"location-catalog" }}
+<script>
+(function () {
+    const catalogNode = document.getElementById('location-catalog');
+    if (!catalogNode) return;
+
+    const catalog = JSON.parse(catalogNode.textContent);
+    const countrySelect = document.getElementById('id_country');
+    const stateChoice = document.getElementById('id_state_choice');
+    const companyState = document.getElementById('id_state');
+    const lgaChoice = document.getElementById('id_lga_choice');
+
+    function selectedText(select) {
+        if (!select || select.selectedIndex < 0) return '';
+        return select.options[select.selectedIndex].text;
+    }
+
+    function fillSelect(select, items, selectedValue) {
+        if (!select) return;
+        const previous = selectedValue || select.value;
+        select.innerHTML = '';
+        items.forEach(function (item) {
+            const option = document.createElement('option');
+            option.value = item;
+            option.textContent = item;
+            if (item === previous) option.selected = true;
+            select.appendChild(option);
+        });
+    }
+
+    function statesForCountry(countryCode) {
+        const country = catalog[countryCode];
+        return country ? Object.keys(country.states) : [];
+    }
+
+    function lgasForState(stateName) {
+        for (const code in catalog) {
+            if (catalog[code].states[stateName]) {
+                return catalog[code].states[stateName];
+            }
+        }
+        return [];
+    }
+
+    if (countrySelect && stateChoice) {
+        countrySelect.addEventListener('change', function () {
+            fillSelect(stateChoice, statesForCountry(countrySelect.value));
+        });
+    }
+
+    if (companyState && lgaChoice) {
+        companyState.addEventListener('change', function () {
+            fillSelect(lgaChoice, lgasForState(selectedText(companyState)));
+        });
+    }
+}());
+</script>
+{% if feeder_region_area_map %}
+{{ feeder_region_area_map|json_script:"feeder-region-area-map" }}
+<script>
+(function () {
+    const mapNode = document.getElementById('feeder-region-area-map');
+    const region = document.getElementById('id_region');
+    const areaOffice = document.getElementById('id_area_office');
+    if (!mapNode || !region || !areaOffice) return;
+
+    const feederMap = JSON.parse(mapNode.textContent);
+
+    function renderAreaOffices() {
+        const regionId = region.value;
+        const selected = areaOffice.value;
+        const items = feederMap[regionId] || [];
+
+        areaOffice.innerHTML = '';
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Select area office';
+        areaOffice.appendChild(placeholder);
+
+        items.forEach(function (item) {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent = item.name;
+            if (item.id === selected) {
+                option.selected = true;
+            }
+            areaOffice.appendChild(option);
+        });
+    }
+
+    region.addEventListener('change', renderAreaOffices);
+}());
+</script>
+{% endif %}
+{% endif %}
+{% endblock %}
+

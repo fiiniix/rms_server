@@ -1,0 +1,197 @@
+
+{% extends "base_power_system.html" %}
+{%  load static %}
+{% block title %}SPS(power){% endblock %}  <!-- Smart Power System -->
+{% block content %}
+<!--<link rel="stylesheet" href="{% static 'css/style3.css' %}" type="text/css">-->
+<link rel="stylesheet" href="{% static 'flags/sprite.css' %}" />
+
+<!-- Page Loader -->
+
+{% include 'component/loader.html' %}
+<!-- #END# Page Loader -->
+ <!-- Top Bar -->
+{% include 'component/nav.html' %}
+ <!-- End Top Bar -->
+ <!-- Sidebar -->
+ {% include 'component/sidebar.html' %}
+ <!-- End Sidebar -->
+
+ <section class="content">
+    <div class="container-fluid">
+        <div class="header">
+            <h2>SPS</h2>
+        </div>
+        
+        <!-- Textarea -->
+        <div class="row clearfix">
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Add or Register Relay</h2>
+                    <div class="body">
+                        
+                        <!--<div class="form-group">-->
+                           
+                            <form action="{% url 'relaysystem:relay_register' %}" method="post"  novalidate>
+                               {%comment%} {% include 'partials/_messages.html' %} {%endcomment%}
+                                {% csrf_token %}
+                                    {% for field in relay_form %}
+                                    <div>
+                                        {{ field.errors }}
+                                    {{ field.label_tag }}
+                                        {{ field }}
+                                    </div>
+                                    <br />
+                                    {% endfor %} 
+                                    <br />
+                                    <br />
+                                  <div class="form-group col-3">
+                                    <button class="btn btn-primary btn-block" type="submit" name="">Register</button>
+                                  </div>                                
+                            </form> 
+                        <!--</div>-->
+                    </div>
+                <!--</div>-->
+            </div>
+        </div>
+        
+        <!-- #END# Textarea -->
+    </div>
+</section>
+
+{% block js_script %}
+
+<script>
+    $(document).ready(function () {
+        $('#id_state').click(function () {
+            var stateId = $(this).val();
+            if (stateId) {
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices2" %}',
+                    type: 'GET',
+                    data: {'state_id': stateId},
+                    success: function (data) {
+                        $('#id_local_gov_area').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_local_gov_area').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                            console.log(value)
+                        });
+                    }
+                });
+            } else {
+                $('#id_local_gov_area').empty();
+            }
+            
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_company').click(function () {
+            var companyId = $(this).val();
+            if (companyId) {
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices3" %}',
+                    type: 'GET',
+                    data: {'company_id': companyId},
+                    success: function (data) {
+                        //var instance = JSON.parse(data["serialized_data"]);
+                         console.log(data)
+                         //console.log(data.region_choices[3])
+                         //var fields = instance[0]["fields"]; 
+                        $('#id_region').empty();
+                      
+                        $.each(data, function (index , choice) {
+                            $('#id_region').append('<option value="' + choice[0] + '">' + choice[1] + '</option>');
+                           // $('#id_region').append($('<option></option>').attr('value', choice[0]).text(choice[1]));
+                            //$('#id_region').append('<option value="' + choice[0] + '">'+ choice[1] + '</option>');
+                        //console.log(choice[0])
+                        //console.log(choice[1])
+                        });
+                    }
+                });
+            } else {
+                $('#id_region').empty();
+            }
+            
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_region').click(function () {
+            var regionId = $(this).val();
+            if (regionId) {
+
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices4" %}',
+                    type: 'GET',
+                    data: {'region_id': regionId},
+                    success: function (data) {
+                        $('#id_area_office').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_area_office').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#id_area_office').empty();
+            }
+             
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#id_area_office').click(function () {
+            var areaId = $(this).val();
+            if (areaId) {
+
+                $.ajax({
+                    url: '{% url "relaysystem:get_choices5" %}',
+                    type: 'GET',
+                    data: {'area_office_id': areaId},
+                    success: function (data) {
+                        $('#id_service_centre').empty();
+                        $.each(data, function (key , value) {
+                            $('#id_service_centre').append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                        });
+                    }
+                });
+            } else {
+                $('#id_service_centre').empty();
+            }
+             
+        });
+    });
+</script>
+{% endblock %}
+
+ <script>
+    $(document).ready(function () {
+        $('#id_company').on('change click', function () {
+            var companyId = $(this).val();
+            var stateSelect = $('#id_state');
+            if (!companyId || !stateSelect.length) {
+                return;
+            }
+            $.ajax({
+                url: '{% url "relaysystem:get_choices6" %}',
+                type: 'GET',
+                data: {'company_id': companyId},
+                success: function (data) {
+                    stateSelect.empty();
+                    stateSelect.append('<option value="">Select state</option>');
+                    $.each(data, function (key, value) {
+                        stateSelect.append('<option value="' + value[0] + '">' + value[1] + '</option>');
+                    });
+                    $('#id_local_gov_area').empty();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+

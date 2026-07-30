@@ -1,0 +1,19 @@
+[Unit]
+Description=RMS MQTT Bridge
+After=network.target
+
+[Service]
+WorkingDirectory=/path/to/rms
+ExecStart=/path/to/venv/bin/python manage.py runmqtt
+Restart=always
+Environment=DJANGO_SETTINGS_MODULE=rms.settings
+Environment=MQTT_BROKER_HOST=127.0.0.1
+Environment=MQTT_BROKER_PORT=1883
+
+[Install]
+WantedBy=multi-user.target
+
+websock2.py --serial-port COM7
+redis-server
+
+some time power generation my drop due to low genetation which may resault to system collaspe. i want you create a system to set level of piority to each relay collector that when ever the grid is not good it can open the feeder if the is not out on fault and is not open  manually

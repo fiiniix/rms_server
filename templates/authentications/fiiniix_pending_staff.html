@@ -1,0 +1,74 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Pending Fiiniix Staff Requests</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Approve Owner Staff</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Submitted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for staff in pending_staff %}
+                                    <tr>
+                                        <td>{{ staff.get_full_name }}</td>
+                                        <td>{{ staff.email }}</td>
+                                        <td>{{ staff.phone_number }}</td>
+                                        <td>{{ staff.staff_id_number }}</td>
+                                        <td>{{ staff.department|default:"-" }}</td>
+                                        <td>{{ staff.position|default:"-" }}</td>
+                                        <td>{{ staff.created_at }}</td>
+                                        <td>
+                                            <form method="post" action="{% url 'authentications:fiiniix-approve-staff' staff.id %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-xs btn-success waves-effect">
+                                                    <i class="material-icons">check</i>
+                                                    <span>Approve</span>
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{% url 'authentications:fiiniix-reject-staff' staff.id %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-xs btn-danger waves-effect">
+                                                    <i class="material-icons">close</i>
+                                                    <span>Reject</span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center">No pending Fiiniix staff requests.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base_power_system.html" %}
+{% load static %}
+{% block title %}Hourly Feeder Readings{% endblock %}
+{% block content %}
+<style>
+  .hourly-shell { background:#07111f; color:#e5eef8; min-height:100vh; width:100%; margin-left:0 !important; }
+  .hourly-shell .content { margin:0 !important; padding:0 !important; left:0 !important; right:0 !important; width:100% !important; }
+  .hourly-shell .container-fluid { padding-top:0; }
+  .hourly-page { width:100%; max-width:none; padding:0 0 20px; margin:-18px 0 0; }
+  .hourly-hero { background:linear-gradient(135deg,#0f172a 0%,#111827 48%,#0b5b6e 100%); border:1px solid rgba(148,163,184,.12); border-radius:14px; padding:14px 16px; box-shadow:0 22px 50px rgba(2,6,23,.30); }
+  .hourly-title { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .hourly-title h2 { margin:0; color:#f8fafc; font-size:24px; }
+  .hourly-sub { color:#94a3b8; margin-top:5px; font-size:13px; }
+  .hourly-home-link { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid rgba(96,165,250,.25); background:rgba(15,23,42,.75); color:#dbeafe; text-decoration:none; font-size:12px; font-weight:600; }
+  .hourly-panel { background:#0b1220; border:1px solid rgba(148,163,184,.12); border-radius:12px; padding:14px; margin-top:14px; width:100%; box-sizing:border-box; }
+  .hourly-table { background:#0b1220; border:1px solid rgba(148,163,184,.12); border-radius:12px; overflow-x:auto; overflow-y:hidden; width:100%; }
+  .hourly-table table { margin:0; width:100%; min-width:1600px; }
+  .hourly-table th, .hourly-table td { color:#dbeafe; border-color:rgba(148,163,184,.10) !important; white-space:nowrap; }
+  .hourly-table thead th { background:#111827; color:#93c5fd; text-transform:uppercase; font-size:11px; letter-spacing:.08em; position:sticky; top:0; z-index:1; }
+  .badge-soft { display:inline-flex; padding:5px 10px; border-radius:999px; background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.18); color:#dbeafe; font-size:12px; }
+  .hour-cell { min-width:78px; text-align:center; }
+  .hourly-title h2 { word-break:break-word; }
+  .hourly-sub { max-width:72ch; }
+  .empty-cell { color:#64748b; }
+  @media (max-width: 992px) {
+    .hourly-page { padding:0 0 18px; margin-top:-12px; }
+    .hourly-table table { min-width:1400px; }
+  }
+  @media (max-width: 768px) {
+    .hourly-panel { padding:12px; }
+    .hourly-hero { padding:12px 14px; }
+    .hourly-title { gap:10px; }
+    .hourly-title h2 { font-size:20px; }
+    .hourly-table table { min-width:1200px; }
+    .hour-cell { min-width:70px; }
+  }
+  @media (max-width: 480px) {
+    .hourly-page { padding:0 0 16px; margin-top:-10px; }
+    .hourly-home-link { width:100%; justify-content:center; }
+    .hourly-table table { min-width:980px; }
+  }
+</style>
+<div class="hourly-shell" data-page="hourly">
+<section class="content">
+  <div class="hourly-page">
+        <div class="hourly-hero">
+          <div class="hourly-title">
+            <div>
+              <div class="badge-soft">Feeder report</div>
+              <h2>Hourly Feeder Readings</h2>
+              <div class="hourly-sub">Each feeder is shown across 00 to 23 hours with the latest reading in that hour.</div>
+              <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="badge-soft">Date: <strong id="live-date">--</strong></span>
+                <span class="badge-soft">Time: <strong id="live-time">--</strong></span>
+              </div>
+            </div>
+            <div>
+              <a class="hourly-home-link" href="{% url 'relaysystem:home' %}">Back to Home</a>
+            </div>
+          </div>
+          <form method="get" class="hourly-search" style="margin-top:14px; display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:end;">
+            <div>
+              <label for="hourly-search-input" style="display:block; margin-bottom:6px; color:#cbd5e1; font-size:12px;">Search gateway, feeder, relay, code</label>
+              <input id="hourly-search-input" type="search" name="q" value="{{ query }}" class="form-control" placeholder="Gateway name, outgoing feeder, relay name, or code">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Search</button>
+              {% if query %}<a class="btn btn-default" href="{% url 'relaysystem:feeder-hourly-readings' %}">Clear</a>{% endif %}
+            </div>
+          </form>
+        </div>
+
+        {% for row in rows %}
+          <div class="hourly-panel" data-row-code="{{ row.relay.code }}">
+            <h3 style="margin:0 0 8px; color:#f8fafc; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <span>{{ row.relay.device.name|default:row.relay.source_feeder.name|default:row.label }}</span>
+              <span style="color:#67e8f9;">{{ row.relay.code }}</span>
+              <span class="badge-soft" style="background:rgba(34,197,94,.16); border-color:rgba(34,197,94,.28); color:#bbf7d0;">
+                Phase A: <strong id="live-current-a-{{ row.relay.code }}">--</strong>
+              </span>
+              <span class="badge-soft" style="background:rgba(59,130,246,.16); border-color:rgba(59,130,246,.28); color:#dbeafe;">
+                Phase B: <strong id="live-current-b-{{ row.relay.code }}">--</strong>
+              </span>
+              <span class="badge-soft" style="background:rgba(249,115,22,.16); border-color:rgba(249,115,22,.28); color:#ffedd5;">
+                Phase C: <strong id="live-current-c-{{ row.relay.code }}">--</strong>
+              </span>
+              <small style="color:#94a3b8;" data-row-status="{{ row.relay.code }}"></small>
+            </h3>
+            <div style="color:#94a3b8; font-size:12px; margin-bottom:12px;">Gateway: {{ row.relay.device.name|default:'-' }} | Source feeder: {{ row.source_name }} | Outgoing feeder: {{ row.relay.outgoing_feeder_name|default:'-' }}</div>
+            <div class="hourly-table table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Feeder</th>
+                    {% for hour, reading in row.hours %}
+                      <th class="hour-cell">{{ hour }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{{ row.label }}</td>
+                    {% for hour, reading in row.hours %}
+                      <td class="hour-cell" data-hour-cell="{{ row.relay.code }}-{{ hour }}">
+                        {% if reading %}
+                          <div>{{ reading.active_power|default:'-' }}</div>
+                          <small>{{ reading.voltage_an|default:'-' }} / {{ reading.current_a|default:'-' }} A</small>
+                        {% else %}
+                          <span class="empty-cell">-</span>
+                        {% endif %}
+                      </td>
+                    {% endfor %}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% empty %}
+          <div class="hourly-panel">No feeders found for your company.</div>
+        {% endfor %}
+  </div>
+</section>
+</div>
+<script src="{% static 'js/relaySystem/sps.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Edit {{ staff.get_full_name }}</h2>
+        </div>
+
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header">
+                        <h2>{{ company.name }} {% if is_admin_user %}Admin{% else %}Staff{% endif %}</h2>
+                    </div>
+                    <div class="body">
+                        <form method="post" class="pretty-form">
+                            {% csrf_token %}
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="first_name">First name</label>
+                                    <input type="text" name="first_name" id="first_name" class="form-control" value="{{ staff.first_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label for="last_name">Last name</label>
+                                    <input type="text" name="last_name" id="last_name" class="form-control" value="{{ staff.last_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label for="staff_position">Staff position</label>
+                                    <select name="staff_position" id="staff_position" class="form-control">
+                                        <option value="">Select position</option>
+                                        {% for position in position_choices %}
+                                            <option value="{{ position.name }}" {% if staff.staff_position == position.name %}selected{% endif %}>{{ position.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="staff_level">Staff level</label>
+                                    <select name="staff_level" id="staff_level" class="form-control">
+                                        <option value="">Select level</option>
+                                        {% for level_value, level_label in level_choices %}
+                                            {% if level_value %}<option value="{{ level_value }}" {% if staff.staff_level == level_value %}selected{% endif %}>{{ level_label }}</option>{% endif %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="regional_office">Regional office</label>
+                                    <select name="regional_office" id="regional_office" class="form-control">
+                                        <option value="">Select region</option>
+                                        {% for region in region_choices %}
+                                            <option value="{{ region.name }}" {% if staff.regional_office == region.name %}selected{% endif %}>{{ region.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="area_office">Area office</label>
+                                    <select name="area_office" id="area_office" class="form-control">
+                                        <option value="">Select area office</option>
+                                        {% for area in area_choices %}
+                                            <option value="{{ area.name }}" {% if staff.area_office == area.name %}selected{% endif %}>{{ area.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="service_centre">Service centre</label>
+                                    <select name="service_centre" id="service_centre" class="form-control">
+                                        <option value="">Select service centre</option>
+                                        {% for centre in service_centre_choices %}
+                                            <option value="{{ centre.name }}" {% if staff.service_centre == centre.name %}selected{% endif %}>{{ centre.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary waves-effect">
+                                    <i class="material-icons">save</i>
+                                    <span>Save Changes</span>
+                                </button>
+                                <a href="{% url 'authentications:manage-company-staff' %}" class="btn btn-default waves-effect">
+                                    <i class="material-icons">arrow_back</i>
+                                    <span>Back</span>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

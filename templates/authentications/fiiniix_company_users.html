@@ -1,0 +1,196 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>{{ company.name }} Users</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-blue">
+                    <div class="icon"><i class="material-icons">groups</i></div>
+                    <div class="content">
+                        <div class="text">TOTAL</div>
+                        <div class="number">{{ total_users }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-green">
+                    <div class="icon"><i class="material-icons">admin_panel_settings</i></div>
+                    <div class="content">
+                        <div class="text">ADMINS</div>
+                        <div class="number">{{ total_company_admins }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-orange">
+                    <div class="icon"><i class="material-icons">engineering</i></div>
+                    <div class="content">
+                        <div class="text">STAFF</div>
+                        <div class="number">{{ total_company_staff }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-3">
+                <div class="info-box bg-purple">
+                    <div class="icon"><i class="material-icons">person</i></div>
+                    <div class="content">
+                        <div class="text">MAIN USERS</div>
+                        <div class="number">{{ total_external_users }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 text-right">
+                {% if admin_slots_remaining > 0 %}
+                    <a href="{% url 'authentications:fiiniix-create-company-admin' company.id %}" class="btn btn-primary waves-effect">
+                        <i class="material-icons">admin_panel_settings</i>
+                        <span>Create Company Admin ({{ admin_slots_remaining }} left)</span>
+                    </a>
+                {% else %}
+                    <span class="btn btn-default disabled">
+                        <i class="material-icons">admin_panel_settings</i>
+                        <span>{{ max_profile_admins }} Admins Created</span>
+                    </span>
+                {% endif %}
+                <a href="{% url 'authentications:fiiniix-company-detail' company.id %}" class="btn btn-default waves-effect">
+                    <i class="material-icons">arrow_back</i>
+                    <span>Company Detail</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Company Admins</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Level</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in company_admins %}
+                                    <tr>
+                                        <td>{{ person.get_full_name }}</td>
+                                        <td>{{ person.email }}</td>
+                                        <td>{{ person.phone_number }}</td>
+                                        <td>{{ person.staff_id_number }}</td>
+                                        <td>{{ person.admin_level|default:"-" }}</td>
+                                        <td>{% if person.is_active %}Active{% else %}Inactive{% endif %}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No company admins found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Company Staff</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Position</th>
+                                    <th>Area Office</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in company_staff %}
+                                    <tr>
+                                        <td>{{ person.get_full_name }}</td>
+                                        <td>{{ person.email }}</td>
+                                        <td>{{ person.phone_number }}</td>
+                                        <td>{{ person.staff_id_number }}</td>
+                                        <td>{{ person.staff_position|default:"-" }}</td>
+                                        <td>{{ person.area_office|default:"-" }}</td>
+                                        <td>{% if person.is_active %}Active{% else %}Inactive{% endif %}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center">No company staff found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Main User Accounts</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Staff ID</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in external_users %}
+                                    <tr>
+                                        <td>{{ person.get_full_name }}</td>
+                                        <td>{{ person.email }}</td>
+                                        <td>{{ person.phone_number }}</td>
+                                        <td>{{ person.staff_id_number }}</td>
+                                        <td>{% if person.is_active %}Active{% else %}Inactive{% endif %}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No main user accounts found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+

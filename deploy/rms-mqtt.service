@@ -1,0 +1,19 @@
+[Unit]
+Description=RMS MQTT ingestion bridge
+After=network.target mosquitto.service redis-server.service postgresql.service rms.service
+Wants=mosquitto.service redis-server.service
+
+[Service]
+Type=simple
+User=rms
+Group=rms
+WorkingDirectory=/opt/rms/current
+EnvironmentFile=/etc/rms/rms.env
+ExecStart=/opt/rms/venv/bin/python manage.py runmqtt
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

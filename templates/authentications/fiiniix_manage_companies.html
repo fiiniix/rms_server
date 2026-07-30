@@ -1,0 +1,159 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+
+        <div class="block-header">
+            <h2>Fiiniix Company Control</h2>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-blue">
+                    <div class="icon"><i class="material-icons">business</i></div>
+                    <div class="content">
+                        <div class="text">COMPANIES</div>
+                        <div class="number">{{ company_count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-green">
+                    <div class="icon"><i class="material-icons">verified</i></div>
+                    <div class="content">
+                        <div class="text">ACTIVE</div>
+                        <div class="number">{{ active_companies }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-4">
+                <div class="info-box bg-orange">
+                    <div class="icon"><i class="material-icons">people</i></div>
+                    <div class="content">
+                        <div class="text">USERS</div>
+                        <div class="number">{{ total_users }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12 text-right">
+                <a href="{% url 'authentications:fiiniix-pending-staff' %}" class="btn btn-warning waves-effect">
+                    <i class="material-icons">verified_user</i>
+                    <span>Pending Staff</span>
+                </a>
+                <a href="{% url 'authentications:fiiniix-register-company' %}" class="btn btn-primary waves-effect">
+                    <i class="material-icons">add_business</i>
+                    <span>Register Company</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row clearfix">
+            <div class="col-xs-12">
+                <div class="card">
+                    <div class="header">
+                        <h2>Monitored Companies</h2>
+                    </div>
+                    <div class="body table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Slug</th>
+                                    <th>Status</th>
+                                    <th>Users</th>
+                                    <th>Relays</th>
+                                    <th>Station Data</th>
+                                    <th>Logo</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in company_rows %}
+                                    <tr>
+                                        <td>{{ row.company.name }}</td>
+                                        <td>{{ row.company.slug }}</td>
+                                        <td>
+                                            {% if row.company.is_active %}
+                                                <span class="label label-success">Active</span>
+                                            {% else %}
+                                                <span class="label label-default">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ row.user_count }}</td>
+                                        <td>{{ row.relay_count }}</td>
+                                        <td>{{ row.station_record_count }}</td>
+                                        <td>
+                                            {% if row.company.logo %}
+                                                <img src="{{ row.company.logo.url }}" alt="{{ row.company.name }} logo" width="70">
+                                            {% else %}
+                                                No logo
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'authentications:fiiniix-company-detail' row.company.id %}" class="btn btn-xs btn-info waves-effect">
+                                                <i class="material-icons">visibility</i>
+                                                <span>View</span>
+                                            </a>
+                                            <a href="{% url 'authentications:fiiniix-edit-company' row.company.id %}" class="btn btn-xs btn-primary waves-effect">
+                                                <i class="material-icons">edit</i>
+                                                <span>Edit</span>
+                                            </a>
+                                            <a href="{% url 'authentications:fiiniix-company-users' row.company.id %}" class="btn btn-xs btn-success waves-effect">
+                                                <i class="material-icons">groups</i>
+                                                <span>Users</span>
+                                            </a>
+                                            {% if row.admin_slots_remaining > 0 %}
+                                                <a href="{% url 'authentications:fiiniix-create-company-admin' row.company.id %}" class="btn btn-xs btn-primary waves-effect">
+                                                    <i class="material-icons">admin_panel_settings</i>
+                                                    <span>Admin {{ row.admin_count }}/3</span>
+                                                </a>
+                                            {% else %}
+                                                <span class="btn btn-xs btn-default disabled">
+                                                    <i class="material-icons">admin_panel_settings</i>
+                                                    <span>Admin 3/3</span>
+                                                </span>
+                                            {% endif %}
+                                            <form method="post" action="{% url 'authentications:fiiniix-toggle-company-status' row.company.id %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-xs btn-warning waves-effect">
+                                                    <i class="material-icons">power_settings_new</i>
+                                                    <span>{% if row.company.is_active %}Deactivate{% else %}Activate{% endif %}</span>
+                                                </button>
+                                            </form>
+                                            {% if request.user.is_superuser %}
+                                                <a href="{% url 'authentications:fiiniix-clear-company-station-data' row.company.id %}" class="btn btn-xs btn-danger waves-effect">
+                                                    <i class="material-icons">delete_sweep</i>
+                                                    <span>Clear Data</span>
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'authentications:fiiniix-delete-company' row.company.id %}" class="btn btn-xs btn-danger waves-effect">
+                                                <i class="material-icons">delete</i>
+                                                <span>Delete</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center">No companies registered yet.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+
+

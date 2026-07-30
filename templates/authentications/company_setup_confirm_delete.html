@@ -1,0 +1,29 @@
+{% extends 'base_power_system.html' %}
+{% block content %}
+{% include 'partials/_fancy_form_styles.html' %}
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+
+<section class="content">
+    <div class="container-fluid">
+        {% include 'partials/_messages.html' %}
+        <div class="row clearfix form-shell">
+            <div class="col-xs-12">
+                <div class="card form-panel">
+                    <div class="header"><h2>Delete {{ title }}</h2></div>
+                    <div class="body">
+                        <p>Are you sure you want to delete <strong>{{ object }}</strong>?</p>
+                        <form method="post" class="pretty-form">
+                            {% csrf_token %}
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-danger waves-effect"><i class="material-icons">delete</i><span>Delete</span></button>
+                                <a href="{% url 'authentications:company-setup-list' setup_type %}" class="btn btn-default waves-effect"><i class="material-icons">arrow_back</i><span>Cancel</span></a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

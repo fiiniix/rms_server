@@ -1,0 +1,134 @@
+{% extends "base_power_system.html" %}
+{% load static %}
+{% block title %}Station Data | {{ relay.code }}{% endblock %}
+{% block content %}
+<script src="{% static 'js/relaySystem/sps.js' %}" defer></script>
+{% include 'component/nav.html' %}
+{% include 'component/sidebar.html' %}
+<style>
+  .ops-shell { background:linear-gradient(180deg,#07111f 0%,#0b1220 60%,#07111f 100%); color:#e5eef8; min-height:100vh; }
+  .ops-hero { background:linear-gradient(135deg,#0f172a 0%,#111827 45%,#0b5b6e 100%); border:1px solid rgba(148,163,184,.12); border-radius:16px; padding:20px; box-shadow:0 24px 60px rgba(2,6,23,.30); }
+  .ops-title { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .ops-title h2 { margin:0; color:#f8fafc; font-size:24px; letter-spacing:-0.01em; }
+  .ops-home-link { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid rgba(96,165,250,.25); background:rgba(15,23,42,.75); color:#dbeafe; text-decoration:none; font-size:12px; font-weight:600; transition:all .2s ease; }
+  .ops-home-link:hover { color:#fff; border-color:rgba(96,165,250,.5); background:rgba(30,41,59,.95); text-decoration:none; }
+  .ops-sub { color:#94a3b8; margin-top:5px; font-size:13px; }
+  .ops-chip { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; background:rgba(15,23,42,.70); border:1px solid rgba(148,163,184,.18); color:#dbeafe; font-size:12px; }
+  .ops-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px; }
+  .ops-micro { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .ops-micro .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.14); color:#cbd5e1; font-size:12px; }
+  .ops-metric { background:rgba(11,18,32,.94); border:1px solid rgba(148,163,184,.12); border-radius:12px; padding:16px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .ops-metric .label { color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .ops-metric .value { color:#f8fafc; font-size:18px; font-weight:700; margin-top:4px; }
+  .ops-panel { background:rgba(11,18,32,.94); border:1px solid rgba(148,163,184,.12); border-radius:14px; padding:14px; margin-top:14px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .ops-section-title { color:#f8fafc; font-size:15px; margin:0 0 10px; }
+  .ops-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  .ops-list li { display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-radius:10px; background:rgba(2,6,23,.18); border:1px solid rgba(148,163,184,.12); }
+  .ops-list .k { color:#94a3b8; }
+  .ops-list .v { color:#e2e8f0; font-weight:600; text-align:right; }
+  .ops-card { background:rgba(11,18,32,.94); border:1px solid rgba(148,163,184,.12); border-radius:14px; padding:14px; margin-top:14px; box-shadow:0 10px 24px rgba(2,6,23,.16); }
+  .ops-chart { min-height:96px; }
+  .ops-table { background:#0b1220; border:1px solid rgba(148,163,184,.12); border-radius:12px; overflow:hidden; }
+  .ops-table th, .ops-table td { color:#dbeafe; border-color:rgba(148,163,184,.10) !important; }
+  .ops-table thead th { background:#111827; color:#93c5fd; text-transform:uppercase; font-size:11px; letter-spacing:.08em; }
+  .ops-footer { color:#94a3b8; font-size:12px; margin-top:10px; }
+  @media (max-width: 992px) { .ops-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 560px) { .ops-grid { grid-template-columns:1fr; } }
+</style>
+<div class="ops-shell" data-relay-code="{{ relay.code }}">
+<section class="content" style="padding:18px 0 28px;">
+  <div class="container-fluid">
+    <div class="ops-hero">
+      <div class="ops-chip" id="live-connection-state" style="margin-top:8px; display:inline-flex;">Connecting...</div>
+      <div class="ops-title">
+        <div>
+          <div class="ops-chip">Live station telemetry</div>
+          <h2>{{ relay.relay_name }} <span style="color:#67e8f9;">{{ relay.code }}</span></h2>
+          <div class="ops-sub">MQTT stream | {{ relay.area_office }} | {{ relay.region }} | {{ relay.source_feeder|default:"No feeder linked" }}</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;">
+          <a class="ops-home-link" href="{% url 'relaysystem:home' %}">Back to Home</a>
+          <span class="ops-chip">Protocol: {{ relay.protocol_primary|default:relay.relay_model|default:"-" }}</span>
+          <span class="ops-chip">Breaker: {% if current.breaker_status %}Closed{% else %}Open{% endif %}</span>
+          <span class="ops-chip">Station: {{ relay.substation_name|default:"Not set" }}</span>
+        </div>
+      </div>
+
+      <div class="ops-micro">
+        <span class="pill">Transport: {{ relay.protocol_primary|default:relay.relay_model|default:"-" }}</span>
+        <span class="pill">Outgoing feeder: {{ relay.outgoing_feeder_name|default:relay.relay_name }}</span>
+        <span class="pill">Company: {{ relay.company }}</span>
+      </div>
+
+      <div class="ops-grid">
+        <div class="ops-metric" style="grid-column:1 / -1; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+          <div>
+            <div class="label">Live stream</div>
+            <div class="value" id="live-stream-label">Realtime current reading</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="label">Now</div>
+            <div class="value" id="live-stream-time">--</div>
+          </div>
+        </div>
+        <div class="ops-metric"><div class="label">Voltage A-N</div><div class="value" id="live-voltage-an">{{ current.voltage_an|default:"N/A" }}</div></div>
+        <div class="ops-metric"><div class="label">Current A</div><div class="value" id="live-current-a">{{ current.current_a|default:"N/A" }}</div></div>
+        <div class="ops-metric"><div class="label">Power</div><div class="value" id="live-active-power">{{ current.active_power|default:"-" }}</div></div>
+        <div class="ops-metric"><div class="label">Frequency</div><div class="value" id="live-frequency">{{ current.frequency_hz|default:"-" }} Hz</div></div>
+      </div>
+    </div>
+
+    <div class="row clearfix" style="margin-top:16px;">
+      <div class="col-lg-4">
+        <div class="ops-panel">
+          <h3 class="ops-section-title">Station profile</h3>
+          <ul class="ops-list">
+            <li><span class="k">Relay code</span><span class="v">{{ relay.code }}</span></li>
+            <li><span class="k">Region</span><span class="v">{{ relay.region }}</span></li>
+            <li><span class="k">Area office</span><span class="v">{{ relay.area_office }}</span></li>
+            <li><span class="k">Feeder</span><span class="v">{{ relay.source_feeder|default:"Not set" }}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="ops-panel">
+          <h3 class="ops-section-title">Live health</h3>
+          <ul class="ops-list">
+            <li><span class="k">Voltage R/Y/B</span><span class="v">{{ current.voltage_an|default:"-" }} / {{ current.voltage_bn|default:"-" }} / {{ current.voltage_cn|default:"-" }}</span></li>
+            <li><span class="k">Current R/Y/B</span><span class="v">{{ current.current_a|default:"-" }} / {{ current.current_b|default:"-" }} / {{ current.current_c|default:"-" }}</span></li>
+            <li><span class="k">Breaker status</span><span class="v" id="live-breaker">{% if current.breaker_status %}Closed{% else %}Open{% endif %}</span></li>
+            <li><span class="k">Quality</span><span class="v" id="live-quality">{{ current.comms_quality|default:"-" }}%</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="ops-panel">
+          <h3 class="ops-section-title">Device metadata</h3>
+          <ul class="ops-list">
+            <li><span class="k">Company</span><span class="v">{{ relay.company }}</span></li>
+            <li><span class="k">State</span><span class="v">{{ relay.state }}</span></li>
+            <li><span class="k">Local Gov</span><span class="v">{{ relay.local_gov_area }}</span></li>
+            <li><span class="k">Location</span><span class="v">{{ relay.location|default:relay.substation_name|default:"Not set" }}</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row clearfix" style="margin-top:6px;">
+      <div class="col-md-4">
+        <div class="ops-card"><h3 class="ops-section-title">Load profile</h3><ul class="ops-list" style="margin-bottom:10px;"><li><span class="k">Peak</span><span class="v">{{ current.active_power|default:"-" }}</span></li><li><span class="k">Frequency</span><span class="v">{{ current.frequency_hz|default:"-" }} Hz</span></li></ul><div class="sparkline ops-chart" data-type="line" data-spot-Radius="4" data-highlight-Spot-Color="rgb(56,189,248)" data-highlight-Line-Color="#fff" data-min-Spot-Color="rgb(255,255,255)" data-max-Spot-Color="rgb(255,255,255)" data-spot-Color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="100px" data-line-Width="2" data-line-Color="rgba(56,189,248,.75)" data-fill-Color="rgba(14,165,233,0.15)">Waiting for live telemetry</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="ops-card"><h3 class="ops-section-title">Breakers & alarms</h3><ul class="ops-list" style="margin-bottom:10px;"><li><span class="k">Breaker</span><span class="v">{% if current.breaker_status %}Closed{% else %}Open{% endif %}</span></li><li><span class="k">Alarm status</span><span class="v">{% if current %}{% if current.alarm %}Active{% else %}Normal{% endif %}{% else %}-{% endif %}</span></li></ul><div class="sparkline ops-chart" data-type="line" data-spot-Radius="4" data-highlight-Spot-Color="rgb(34,197,94)" data-highlight-Line-Color="#fff" data-min-Spot-Color="rgb(255,255,255)" data-max-Spot-Color="rgb(255,255,255)" data-spot-Color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="100px" data-line-Width="2" data-line-Color="rgba(34,197,94,.75)" data-fill-Color="rgba(34,197,94,0.12)">Waiting for live telemetry</div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="ops-card"><h3 class="ops-section-title">Communication</h3><ul class="ops-list" style="margin-bottom:10px;"><li><span class="k">Transport</span><span class="v">{{ relay.protocol_primary|default:relay.relay_model|default:"-" }}</span></li><li><span class="k">Quality</span><span class="v" id="live-quality">{{ current.comms_quality|default:"-" }}%</span></li></ul><div class="sparkline ops-chart" data-type="line" data-spot-Radius="4" data-highlight-Spot-Color="rgb(245,158,11)" data-highlight-Line-Color="#fff" data-min-Spot-Color="rgb(255,255,255)" data-max-Spot-Color="rgb(255,255,255)" data-spot-Color="rgb(255,255,255)" data-offset="90" data-width="100%" data-height="100px" data-line-Width="2" data-line-Color="rgba(245,158,11,.8)" data-fill-Color="rgba(245,158,11,0.12)">Waiting for live telemetry</div></div>
+      </div>
+    </div>
+
+    <div class="ops-footer">Data is rendered from the same MQTT-backed stream used by the collector and the gateway firmware.</div>
+  </div>
+</section>
+</div>
+{% endblock %}
+

@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <link rel="icon" href="{{ brand_favicon_url }}">
+    <link rel="shortcut icon" href="{{ brand_favicon_url }}">
+
+
+    <!-- Google Fonts -->
+    <!-- Bootstrap Core Css -->
+    <link href="{% static 'plugins/css/bootstrap.css' %}" rel="stylesheet" /> 
+
+    <link href="{% static 'plugins/css/icon.css' %}" rel="stylesheet" type="text/css">
+  
+    <!-- Waves Effect Css -->
+    <link href="{% static 'plugins/node-waves/waves.css' %}" rel="stylesheet" />
+
+    <!-- Animation Css -->
+    <link href="{% static 'plugins/animate-css/animate.css' %}" rel="stylesheet" />
+
+    <!-- Morris Chart Css-->
+    <link href="{% static 'plugins/morrisjs/morris.css' %}" rel="stylesheet" />
+  
+
+    <!-- Custom Css -->
+    <link href="{% static 'css/powerprojstyle.css' %}" rel="stylesheet">
+    <!--  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+     AdminBSB Themes. You can choose a theme from css/themes instead of get all themes -->
+    <link href="{% static 'css/all-themes.css' %}" rel="stylesheet" />
+    
+    <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+
+    <style>
+      :root {
+        --app-bg: #d9e9ff;
+        --app-bg-alt: #8db2e8;
+        --app-surface: #eef5ff;
+        --app-card: #f8fbff;
+        --app-header: #4f7fc3;
+        --app-border: rgba(31,79,143,.16);
+        --app-accent: #2a6fd4;
+        --app-text: #163b66;
+        --app-muted: #5f7592;
+      }
+      body {
+        background: linear-gradient(180deg, #0e758a 0%, #0e758a 46%, #0ad6ff 100%);
+        color: var(--app-text);
+        padding-top: 74px;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      section.content {
+        margin: 0 0 0 315px !important;
+        padding: 24px 16px 28px;
+        width: calc(100% - 315px) !important;
+      }
+      body.ls-closed section.content {
+        margin-left: 15px !important;
+        width: calc(100% - 15px) !important;
+      }
+      .container-fluid {
+        width: 100%;
+      }
+      .card,
+      .info-box,
+      .info-box-2,
+      .info-box-3,
+      .info-box-4,
+      .panel,
+      .modal-content {
+        border-radius: 14px;
+        box-shadow: 0 16px 36px rgba(91, 97, 123, 0.18);
+      }
+      .navbar {
+        background: linear-gradient(90deg, #063d47 0%, #063d47 52%, #3cd5f0 100%) !important;
+        border-bottom: 1px solid rgba(29, 75, 135, 0.14) !important;
+      }
+      .navbar .navbar-brand,
+      .navbar .navbar-nav > li > a,
+      .navbar .bars,
+      .navbar .navbar-toggle {
+        color: var(--app-text) !important;
+      }
+      .navbar .navbar-brand img {
+        background: rgba(255,255,255,.22);
+        padding: 4px 10px;
+        border-radius: 12px;
+      }
+      .card,
+      .panel,
+      .info-box,
+      .info-box-2,
+      .info-box-3,
+      .info-box-4 {
+        border: 1px solid var(--app-border);
+        background: var(--app-card);
+        color: var(--app-text);
+      }
+      .card .header,
+      .panel .header {
+        background: var(--app-header);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+      }
+      .card .body,
+      .panel .body {
+        background: transparent;
+      }
+      .table > thead > tr > th,
+      .table > tbody > tr > td,
+      .table > tbody > tr > th {
+        border-color: rgba(148, 163, 184, 0.10) !important;
+      }
+      .btn,
+      .btn-energy,
+      input[type="submit"] {
+        border-radius: 10px;
+      }
+      @media (max-width: 768px) {
+        body { padding-top: 66px; }
+        section.content { margin-left: 15px !important; width: calc(100% - 15px) !important; padding: 18px 10px 22px; }
+      }
+    </style>
+    <!--tis will allow ne to use react in this project-->
+    <!--<script src="https://unpkg.com/react@latest/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@latest/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/react@latest/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@latest/umd/react-dom.production.min.js" crossorigin></script>
+    -->
+      <!--<script src="{% static 'js/react.production.min.js' %}" crossorigin></script>
+    <script src="{% static 'js/react-dom.production.min.js' %}" crossorigin></script>
+    <script src="{% static 'js/babel.min.js' %}"></script>-->
+    {%comment%}
+    <script src="{% static 'js/relaySystem/powerquery.js' %}"></script>
+    <script src="{% static 'js/relaySystem/mychart.js' %}"></script>{%endcomment%}
+
+   
+    
+</head>
+<body style="{{ theme_css_vars }}; background: linear-gradient(180deg, #0e758a 0%, #0e758a 46%, #0ad6ff 100%); color: var(--app-text, #10325c); padding-top: 74px;">
+
+    {% block content %}
+
+    {% endblock %}
+
+
+  <!-- Bootstrap Core Js -->
+  <script src="{% static 'js/bootstrap.js' %}"></script>
+
+  <!-- Slimscroll Plugin Js -->
+  <script src="{% static 'plugins/jquery-slimscroll/jquery.slimscroll.js' %}"></script>
+
+  <!-- Waves Effect Plugin Js -->
+  <script src="{% static 'plugins/node-waves/waves.js' %}"></script>
+
+  <!-- Jquery CountTo Plugin Js -->
+  <script src="{% static 'plugins/jquery-countto/jquery.countTo.js' %}"></script>
+
+  <!-- Validation / Steps -->
+  <script src="{% static 'plugins/jquery-validation/jquery.validate.js' %}"></script>
+  <script src="{% static 'plugins/jquery-steps/jquery.steps.js' %}"></script>
+
+  <!-- ChartJs -->
+  <script src="{% static 'plugins/chartjs/Chart.min.js' %}"></script>
+
+  <!-- Flot Charts Plugin Js -->
+  <script src="{% static 'plugins/flot-charts/jquery.flot.js' %}"></script>
+  <script src="{% static 'plugins/flot-charts/jquery.flot.resize.js' %}"></script>
+  <script src="{% static 'plugins/flot-charts/jquery.flot.pie.js' %}"></script>
+  <script src="{% static 'plugins/flot-charts/jquery.flot.categories.js' %}"></script>
+  <script src="{% static 'plugins/flot-charts/jquery.flot.time.js' %}"></script>
+
+  <!-- Sparkline Chart Plugin Js -->
+  <script src="{% static 'plugins/jquery-sparkline/jquery.sparkline.js' %}"></script>
+
+  <!-- Custom Js -->
+  <script src="{% static 'js/powerproj.js' %}"></script>
+  <script src="{% static 'js/index.js' %}"></script>
+  <script src="{% static 'js/demo.js' %}"></script>
+</body>
+
+</html>
